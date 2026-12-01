@@ -3,7 +3,8 @@
 Benchmark: can a model regenerate a measured surface from its ISO 25178-2 areal parameters alone?
 The design is in `docs/proposal.md` and `docs/outline.pdf`.
 
-Results: the code-generation baseline is in [`results/codegen-opus-5-5/`](results/codegen-opus-5-5/README.md);
+Results: three Opus 5.5 programs compared in [`results/codegen-opus-5-5-abc/`](results/codegen-opus-5-5-abc/README.md); the first
+code-generation baseline is in [`results/codegen-opus-5-5/`](results/codegen-opus-5-5/README.md);
 the earlier text-grid pilots are in [`results/README.md`](results/README.md).
 
 ## Current design (2026-11-24): code generation
@@ -15,9 +16,19 @@ own size and sampling interval. The prompt gives parameter definitions and one e
 values and no direction on method. Model-written code runs in a bubblewrap sandbox.
 
 ```sh
-.venv/bin/python -I -m surfgen.codegen write --model claude-opus-5-5       # model writes and tests its program
+# a model writes and tests its program, in a fresh conversation
+.venv/bin/python -I -m surfgen.codegen write --client anthropic --model claude-opus-5-5 --effort medium --tag A
+# run the program on surfaces and score it (one at a time by default, so timings are comparable)
 .venv/bin/python -I -m surfgen.codegen apply runs/<run> --samples Sample_23 Sample_21 --repeats 3
+# check that the program's stage 1 does not depend on the stage 2 values
+.venv/bin/python -I -m surfgen.codegen isolation runs/<run>
 ```
+
+`--client` is `anthropic`, `openai`, `gemini` (API keys) or `cli` (Claude Code on a claude.ai
+subscription, for pilots). `--effort` is passed in the provider's own vocabulary; omit it for the
+provider default. Keys are read from the environment or a `.env` file; copy `.env.example`. No model
+fallback is configured, so a refusal is recorded as a refusal. `requirements.lock` pins the library
+versions the generated programs run against.
 
 The sections below describe the earlier text-grid design (`surfgen.pilot`), kept for reference.
 
@@ -31,6 +42,7 @@ The sections below describe the earlier text-grid design (`surfgen.pilot`), kept
 | `src/surfgen/params.py` | Levelling, S-filter, the 28 parameters in five families |
 | `src/surfgen/protocol.py` | System and user prompt, output parser, scoring |
 | `src/surfgen/codegen.py` | Code-generation condition: model writes a program, we run and score it |
+| `src/surfgen/clients.py` | One conversation with one model: Anthropic, OpenAI and Gemini APIs, and the Claude Code CLI |
 | `src/surfgen/pilot.py` | Earlier text-grid design: one two-stage conversation end to end |
 | `runs/` | One folder per run: prompt, response, arrays, `record.json`, figure. Not in git |
 

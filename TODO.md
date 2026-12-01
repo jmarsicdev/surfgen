@@ -2,6 +2,40 @@
 
 Open items from the 2026-11-12 pilot. Background and numbers are in `results/README.md`.
 
+## Before the official runs (as of 2026-12-01)
+
+The design is now code generation: each model writes one program, we run every surface through it.
+The harness has API clients for Claude, GPT and Gemini. Items below this section that describe the
+text-grid design are historical.
+
+Waiting on the user:
+
+- [ ] **Updated dataset** and the list of surfaces to use (the seventh high-priority sample;
+      Sample_26 is still identical to Sample_13).
+- [ ] **Models:** exact model names for Claude, GPT and Gemini.
+- [ ] **Effort setting** for each model, in that provider's vocabulary.
+- [ ] **API keys** in `.env` (see `.env.example`).
+- [ ] **Reference parameter values** from Mx or MountainsMap for two or three scans, to validate
+      `params.py`. Nothing in it has been checked; the feature family is the likeliest to disagree.
+
+Agreed:
+
+- Three programs per model (Code A, B, C), each in a fresh conversation; three runs per surface.
+- The prompt is finalised after the harness, before any official run.
+
+To do before running:
+
+- [ ] Finalise the prompt wording, including the one-line parameter definitions (Std reference
+      axis, Spd pruning) and the 10-minute limit.
+- [ ] Decide whether Sample_23 stays as both the example and a scored surface.
+- [ ] One trial program per model through the API. The three API clients have only been tested as
+      far as the key check; the first real call is the test.
+- [ ] Run `codegen isolation` on every official program.
+- [ ] Run surfaces one at a time. Programs that stop by the clock (Code C) get less done when
+      several run at once.
+- [ ] Add a non-model baseline (spectral synthesis) through the same scoring.
+- [ ] Prices for GPT and Gemini are not in the harness; token counts are recorded.
+
 ## Design changes on 2026-11-17
 
 The benchmark is now one conversation per surface in two stages (height + functional/volume, then

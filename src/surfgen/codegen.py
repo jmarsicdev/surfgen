@@ -1,7 +1,10 @@
 """Code-generation condition: a model writes one program; we run every surface through it.
 
-    python -I -m surfgen.codegen write  --model claude-opus-5-5          # model writes and tests its program
-    python -I -m surfgen.codegen apply  RUN_DIR --samples Sample_23 ...  # run the program on surfaces and score
+    python -I -m surfgen.codegen write --client anthropic --model claude-opus-5-5 --effort medium --tag A
+    python -I -m surfgen.codegen apply RUN_DIR --samples Sample_23 ...   # run the program on surfaces and score
+    python -I -m surfgen.codegen isolation RUN_DIR                       # check stage 1 ignores stage 2 values
+
+--client is cli (Claude Code on a subscription, for pilots), anthropic, openai or gemini.
 
 The program is written once, in an isolated conversation, from parameter definitions and one
 example surface's values. It produces two height maps per surface: stage 1 from the height and
@@ -30,7 +33,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from . import io, params, protocol
+from . import clients, io, params, protocol
 from .params import FAMILIES, INFO
 
 STAGE1_FAMILIES = ["height", "functional"]
@@ -156,61 +159,55 @@ def test_feedback(res: dict, inp: dict) -> str:
 
 # ---------------------------------------------------------------- model conversation
 
-def call_claude_cli(model, effort, system, user, cwd, resume=None, timeout_s=3600) -> dict:
-    env = dict(os.environ, CLAUDE_CODE_MAX_OUTPUT_TOKENS="128000")
-    cmd = ["claude", "-p", "--model", model, "--effort", effort, "--system-prompt", system,
-           "--tools", "", "--strict-mcp-config", "--output-format", "json"]
-    if resume:
-        cmd += ["--resume", resume]
-    t0 = time.time()
-    proc = subprocess.run(cmd, input=user, capture_output=True, text=True, env=env, cwd=cwd, timeout=timeout_s)
-    if not proc.stdout.strip():
-        raise RuntimeError(f"claude exited {proc.returncode}: {proc.stderr[-2000:]}")
-    out = json.loads(proc.stdout)
-    out["wall_seconds"] = time.time() - t0
-    return out
-
-
 def extract_program(text: str) -> str | None:
     blocks = re.findall(r"```(?:python|py)?[ \t]*\n(.*?)```", text, flags=re.S)
     return max(blocks, key=len) if blocks else None
+
+
+def environment() -> dict:
+    """What the programs ran on, for reproducibility."""
+    import platform
+    import scipy
+    cpu = next((ln.split(":", 1)[1].strip() for ln in Path("/proc/cpuinfo").read_text().splitlines()
+                if ln.startswith("model name")), platform.processor())
+    return {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,
+            "platform": platform.platform(), "cpu": cpu, "cpu_count": os.cpu_count()}
 
 
 def write(a):
     ref, _, p = target(EXAMPLE_SAMPLE)
     inp = surface_input(ref, p)
     user = example_prompt(ref, p)
-    run_dir = io.RUNS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}_codegen_{a.model}_{a.effort}_{a.tag}"
+    effort_tag = a.effort or "default"
+    run_dir = io.RUNS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}_codegen_{a.client}_{a.model}_{effort_tag}_{a.tag}"
     run_dir.mkdir(parents=True)
     (run_dir / "prompt.txt").write_text(f"[system]\n{SYSTEM_PROMPT}\n\n[user]\n{user}\n")
     if a.dry_run:
         print((run_dir / "prompt.txt").read_text())
         shutil.rmtree(run_dir)
         return
-    record = {"model": a.model, "effort": a.effort, "client": "claude-code-cli (subscription)",
+    conv = clients.open_conversation(a.client, a.model, a.effort, SYSTEM_PROMPT)  # fresh conversation, no memory
+    record = {"model": a.model, "effort": a.effort, "client": conv.label, "tag": a.tag,
               "example_sample": EXAMPLE_SAMPLE, "time_limit_min": TIME_LIMIT_MIN, "max_test_runs": MAX_TEST_RUNS,
-              "turns": [], "final": False}
-    session, message, program = None, user, None
-    with tempfile.TemporaryDirectory() as cwd:  # empty directory, fresh session: no memory of anything else
+              "environment": environment(), "turns": [], "final": False, "refused": False}
+    message, program = user, None
+    try:
         for turn in range(1, MAX_TEST_RUNS + 2):
-            resp = call_claude_cli(a.model, a.effort, SYSTEM_PROMPT, message, cwd, resume=session)
-            session = resp.get("session_id")
-            text = resp.pop("result", "") or ""
+            r = conv.send(message)
+            text = r.pop("text")
             (run_dir / f"reply_{turn}.md").write_text(text)
-            u = resp.get("usage", {})
-            t = {"turn": turn, "input": sum(u.get(k, 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")),
-                 "output": u.get("output_tokens", 0),
-                 "thinking": u.get("output_tokens_details", {}).get("thinking_tokens", 0),
-                 "wall_seconds": resp["wall_seconds"], "stop_reason": resp.get("stop_reason"),
-                 "safety_stops": resp.get("safety_stops", 0)}
             code = extract_program(text)
             if code:
                 program = run_dir / f"program_{turn}.py"
                 program.write_text(code)
             final = bool(re.search(r"^\s*FINAL\s*$", text, flags=re.M))
-            t.update(has_program=bool(code), said_final=final)
+            t = {"turn": turn, **r, "has_program": bool(code), "said_final": final}
             record["turns"].append(t)
-            print(f"turn {turn}: output {t['output']} tokens (thinking {t['thinking']}), program {'yes' if code else 'NO'}, final {final}")
+            print(f"turn {turn}: output {t['output']} tokens (thinking {t['thinking']}), stop {t['stop_reason']}, "
+                  f"program {'yes' if code else 'NO'}, final {final}")
+            if r["refused"]:  # recorded, not retried and not routed to another model
+                record["refused"] = True
+                break
             if final and code:
                 record["final"] = True
                 break
@@ -227,18 +224,67 @@ def write(a):
                             "\n\nYou have no test runs left. Reply with the final program and FINAL.")
             (run_dir / f"feedback_{turn}.txt").write_text(message)
             (run_dir / "record.json").write_text(json.dumps(record, indent=2))
+    finally:
+        conv.close()
     if program:
         shutil.copy(program, run_dir / "program_final.py")
     n_in = sum(t["input"] for t in record["turns"])
     n_out = sum(t["output"] for t in record["turns"])
     record["tokens"] = {"input": n_in, "output": n_out}
+    record["served_models"] = sorted({t["served_model"] for t in record["turns"] if t.get("served_model")})
     if a.model in PRICES:
         pin, pout = PRICES[a.model]
         record["cost_usd_standard"] = (n_in * pin + n_out * pout) / 1e6
     (run_dir / "record.json").write_text(json.dumps(record, indent=2))
     print(f"run dir: {run_dir}")
-    print(f"turns {len(record['turns'])}, final declared: {record['final']}, tokens in {n_in} out {n_out}"
+    print(f"turns {len(record['turns'])}, final declared: {record['final']}, refused: {record['refused']}, tokens in {n_in} out {n_out}"
           + (f", API cost ${record['cost_usd_standard']:.2f} standard" if "cost_usd_standard" in record else ""))
+
+
+# ---------------------------------------------------------------- stage 1 isolation check
+
+def isolation(a):
+    """Does stage 1 depend on the stage 2 parameters? It must not.
+
+    Runs the program on the example with the true stage 2 values and with distorted ones, and
+    compares what we measure on the stage 1 surfaces. A shift larger than the spread between
+    repeat runs means stage 1 is reading parameters it should not have.
+    """
+    run_dir = Path(a.run_dir)
+    program = run_dir / "program_final.py"
+    ref, _, p = target(EXAMPLE_SAMPLE)
+    dx = ref["dx_um"]
+    normal = surface_input(ref, p)
+    distorted = json.loads(json.dumps(normal))
+    for name, factor in (("Sal", 5.0), ("Str", 5.0), ("Sdq", 4.0), ("Sdr", 16.0), ("Spd", 0.2), ("Sha", 5.0), ("Sda", 5.0)):
+        distorted["stage2_params"][name] *= factor
+    distorted["stage2_params"]["Str"] = min(distorted["stage2_params"]["Str"], 1.0)
+    distorted["stage2_params"]["Std"] = (distorted["stage2_params"]["Std"] + 90.0) % 180.0
+    watch = ["Sq", "Sal", "Str", "Sdq", "Spd"]
+    got = {"true stage 2 values": [], "distorted stage 2 values": []}
+    for label, inp in zip(got, (normal, distorted)):
+        for k in range(a.repeats):
+            res = run_program(program, inp, run_dir / "isolation" / f"{label.split()[0]}_{k + 1}", TIME_LIMIT_MIN * 60)
+            z, why = (None, "not written") if 1 not in res["files"] else load_surface(res["files"][1], *ref["shape"])
+            if z is None:
+                print(f"{label}, run {k + 1}: stage 1 failed ({why})")
+                continue
+            m = params.compute(params.prepare(z, dx, 0.0), dx)
+            got[label].append([m[w] for w in watch])
+    a_, b_ = (np.array(v, dtype=float) for v in got.values())
+    result = {"watched": watch, "runs": {k: np.array(v).tolist() for k, v in got.items()}, "verdict": "inconclusive"}
+    if len(a_) >= 2 and len(b_) >= 2:
+        within = np.maximum(a_.std(axis=0), b_.std(axis=0)) / np.abs(a_.mean(axis=0))
+        shift = np.abs(b_.mean(axis=0) - a_.mean(axis=0)) / np.abs(a_.mean(axis=0))
+        flagged = [w for w, sh, wi in zip(watch, shift, within) if sh > max(0.05, 4 * wi)]
+        result.update(shift={w: float(x) for w, x in zip(watch, shift)},
+                      spread_between_runs={w: float(x) for w, x in zip(watch, within)},
+                      verdict="stage 1 depends on stage 2 parameters" if flagged else "stage 1 independent", flagged=flagged)
+        print(f"{'measured on stage 1':20s} {'shift when distorted':>22s} {'spread between runs':>21s}")
+        for w, sh, wi in zip(watch, shift, within):
+            print(f"{w:20s} {100 * sh:21.1f}% {100 * wi:20.1f}%")
+    print("verdict:", result["verdict"])
+    (run_dir / "isolation.json").write_text(json.dumps(result, indent=2))
 
 
 # ---------------------------------------------------------------- apply and score
@@ -351,8 +397,11 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     w = sub.add_parser("write", help="have a model write and test its program")
+    w.add_argument("--client", default="cli", choices=clients.CLIENTS,
+                   help="cli = Claude Code on a subscription (pilots); the others use API keys")
     w.add_argument("--model", default="claude-opus-5-5")
-    w.add_argument("--effort", default="medium")
+    w.add_argument("--effort", default=None,
+                   help="reasoning effort in the provider's own vocabulary; omit for the provider default")
     w.add_argument("--tag", default="p1", help="label for this program, e.g. p1, p2, p3")
     w.add_argument("--dry-run", action="store_true", help="print the prompt and stop")
     w.set_defaults(func=write)
@@ -362,6 +411,10 @@ def main():
     r.add_argument("--repeats", type=int, default=3)
     r.add_argument("--jobs", type=int, default=1, help="surfaces to run at once")
     r.set_defaults(func=apply)
+    c = sub.add_parser("isolation", help="check that a program's stage 1 ignores the stage 2 parameters")
+    c.add_argument("run_dir")
+    c.add_argument("--repeats", type=int, default=3)
+    c.set_defaults(func=isolation)
     a = ap.parse_args()
     a.func(a)
 
