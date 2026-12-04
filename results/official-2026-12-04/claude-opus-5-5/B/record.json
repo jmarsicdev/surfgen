@@ -1,0 +1,126 @@
+{
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "client": "anthropic-api",
+  "tag": "B",
+  "example_sample": "Sample_23",
+  "time_limit_min": 10,
+  "max_test_runs": 5,
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "platform": "Linux-7.3.6-arch1-2-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 9 9900X 12-Core Processor",
+    "cpu_count": 24
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "input": 1367,
+      "output": 63673,
+      "thinking": 54240,
+      "stop_reason": "end_turn",
+      "refused": false,
+      "wall_seconds": 597.9964692592621,
+      "served_model": "claude-opus-5-5",
+      "has_program": true,
+      "said_final": false,
+      "test": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 60.69499945640564
+      }
+    },
+    {
+      "turn": 2,
+      "input": 68574,
+      "output": 14475,
+      "thinking": 4902,
+      "stop_reason": "end_turn",
+      "refused": false,
+      "wall_seconds": 114.66560912132263,
+      "served_model": "claude-opus-5-5",
+      "has_program": true,
+      "said_final": false,
+      "test": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 56.79141449928284
+      }
+    },
+    {
+      "turn": 3,
+      "input": 86811,
+      "output": 14605,
+      "thinking": 4761,
+      "stop_reason": "end_turn",
+      "refused": false,
+      "wall_seconds": 113.5725531578064,
+      "served_model": "claude-opus-5-5",
+      "has_program": true,
+      "said_final": false,
+      "test": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 156.00171327590942
+      }
+    },
+    {
+      "turn": 4,
+      "input": 105360,
+      "output": 16455,
+      "thinking": 6081,
+      "stop_reason": "end_turn",
+      "refused": false,
+      "wall_seconds": 133.58651900291443,
+      "served_model": "claude-opus-5-5",
+      "has_program": true,
+      "said_final": false,
+      "test": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 337.6524212360382
+      }
+    },
+    {
+      "turn": 5,
+      "input": 125908,
+      "output": 12733,
+      "thinking": 2311,
+      "stop_reason": "end_turn",
+      "refused": false,
+      "wall_seconds": 92.57143998146057,
+      "served_model": "claude-opus-5-5",
+      "has_program": true,
+      "said_final": false,
+      "test": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 335.8265244960785
+      }
+    },
+    {
+      "turn": 6,
+      "input": 142801,
+      "output": 10894,
+      "thinking": 323,
+      "stop_reason": "end_turn",
+      "refused": false,
+      "wall_seconds": 72.53999733924866,
+      "served_model": "claude-opus-5-5",
+      "has_program": true,
+      "said_final": true
+    }
+  ],
+  "final": true,
+  "refused": false,
+  "tokens": {
+    "input": 530821,
+    "output": 132835
+  },
+  "served_models": [
+    "claude-opus-5-5"
+  ],
+  "cost_usd_standard": 4.779984
+}

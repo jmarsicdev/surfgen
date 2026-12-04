@@ -1,0 +1,75 @@
+{
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "client": "anthropic-api",
+  "tag": "C",
+  "example_sample": "Sample_23",
+  "time_limit_min": 10,
+  "max_test_runs": 5,
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "platform": "Linux-7.3.6-arch1-2-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 9 9900X 12-Core Processor",
+    "cpu_count": 24
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "input": 1367,
+      "output": 47779,
+      "thinking": 40132,
+      "stop_reason": "end_turn",
+      "refused": false,
+      "wall_seconds": 441.02380323410034,
+      "served_model": "claude-opus-5-5",
+      "has_program": true,
+      "said_final": false,
+      "test": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 71.32200050354004
+      }
+    },
+    {
+      "turn": 2,
+      "input": 53251,
+      "output": 8932,
+      "thinking": 1132,
+      "stop_reason": "end_turn",
+      "refused": false,
+      "wall_seconds": 62.281245946884155,
+      "served_model": "claude-opus-5-5",
+      "has_program": true,
+      "said_final": false,
+      "test": {
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 451.25582933425903
+      }
+    },
+    {
+      "turn": 3,
+      "input": 66259,
+      "output": 8763,
+      "thinking": 272,
+      "stop_reason": "end_turn",
+      "refused": false,
+      "wall_seconds": 58.41443181037903,
+      "served_model": "claude-opus-5-5",
+      "has_program": true,
+      "said_final": true
+    }
+  ],
+  "final": true,
+  "refused": false,
+  "tokens": {
+    "input": 120877,
+    "output": 65474
+  },
+  "served_models": [
+    "claude-opus-5-5"
+  ],
+  "cost_usd_standard": 1.792988
+}

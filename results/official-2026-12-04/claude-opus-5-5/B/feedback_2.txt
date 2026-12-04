@@ -1,0 +1,88 @@
+Run time: 57 s. Exit code 0.
+stage1.csv: written, correct size.
+stage2.csv: written, correct size.
+
+Printed output:
+dist fit obj 2.2337861006209702e-05 restarts 6
+t=8.0 stage1 dist:
+     Sa target    0.16057 got    0.16066  rel +0.001
+     Sq target    0.22031 got    0.22031  rel -0.000
+    Ssk target    -1.3218 got    -1.3214  rel +0.000
+    Sku target     6.9291 got     6.9317  rel +0.000
+     Sp target    0.80846 got    0.80849  rel +0.000
+     Sv target      1.643 got      1.643  rel -0.000
+     Sz target     2.4515 got     2.4514  rel -0.000
+     Sk target    0.45681 got     0.4567  rel -0.000
+    Spk target    0.14876 got    0.14874  rel -0.000
+    Svk target    0.39666 got    0.39685  rel +0.000
+   Smr1 target     8.2006 got     8.1949  rel -0.001
+   Smr2 target     86.487 got     86.439  rel -0.001
+    Vmp target  0.0076952 got  0.0076966  rel +0.000
+    Vmc target    0.16915 got    0.16929  rel +0.001
+    Vvc target    0.20686 got    0.20698  rel +0.001
+    Vvv target   0.037279 got   0.037301  rel +0.001
+t=8.3 stage1 saved
+it 0 t=9 Lv=8.10 al=1.60 a=0.50 c=1.00 rsS=1.00 LuL=518.6 | Sal 9.80/10.90 D 357.9/491.0 Sdq 0.02207/0.02298 Spd 114.8/235.77973295017793 err 0.6314
+it 1 t=9 Lv=8.77 al=1.57 a=0.50 c=0.75 rsS=1.00 LuL=667.9 | Sal 9.27/10.90 D 403.6/491.0 Sdq 0.02513/0.02298 Spd 169.3/235.77973295017793 err 0.1822
+it 2 t=10 Lv=10.10 al=1.63 a=0.50 c=0.66 rsS=1.00 LuL=781.3 | Sal 9.85/10.90 D 441.1/491.0 Sdq 0.02441/0.02298 Spd 165.9/235.77973295017793 err 0.1490
+it 3 t=11 Lv=11.03 al=1.67 a=0.50 c=0.57 rsS=1.00 LuL=851.3 | Sal 10.04/10.90 D 441.6/491.0 Sdq 0.02466/0.02298 Spd 173.6/235.77973295017793 err 0.1166
+it 4 t=11 Lv=11.88 al=1.72 a=0.50 c=0.50 rsS=1.00 LuL=926.6 | Sal 10.30/10.90 D 440.2/491.0 Sdq 0.02487/0.02298 Spd 176.5/235.77973295017793 err 0.1053
+it 5 t=12 Lv=12.53 al=1.77 a=0.50 c=0.45 rsS=1.00 LuL=1011.3 | Sal 10.46/10.90 D 438.1/491.0 Sdq 0.02533/0.02298 Spd 187.3/235.77973295017793 err 0.0771
+it 6 t=12 Lv=13.07 al=1.84 a=0.50 c=0.41 rsS=1.00 LuL=1108.1 | Sal 10.71/10.90 D 406.0/491.0 Sdq 0.02562/0.02298 Spd 186.4/235.77973295017793 err 0.1036
+it 7 t=13 Lv=13.39 al=1.91 a=0.50 c=0.37 rsS=1.00 LuL=1290.1 | Sal 11.01/10.90 D 392.2/491.0 Sdq 0.02628/0.02298 Spd 190.6/235.77973295017793 err 0.1136
+it 8 t=13 Lv=13.43 al=2.00 a=0.50 c=0.34 rsS=1.00 LuL=1544.1 | Sal 11.22/10.90 D 351.6/491.0 Sdq 0.02705/0.02298 Spd 189.9/235.77973295017793 err 0.1858
+it 9 t=14 Lv=13.13 al=2.00 a=0.54 c=0.31 rsS=1.00 LuL=2017.1 | Sal 11.60/10.90 D 351.7/491.0 Sdq 0.02813/0.02298 Spd 208.1/235.77973295017793 err 0.1717
+it10 t=14 Lv=12.49 al=2.00 a=0.58 c=0.30 rsS=1.00 LuL=2634.4 | Sal 11.46/10.90 D 378.3/491.0 Sdq 0.02889/0.02298 Spd 222.4/235.77973295017793 err 0.1263
+it11 t=15 Lv=12.13 al=2.00 a=0.62 c=0.29 rsS=1.00 LuL=3080.8 | Sal 11.37/10.90 D 401.8/491.0 Sdq 0.02892/0.02298 Spd 220.5/235.77973295017793 err 0.0991
+it12 t=15 Lv=11.83 al=2.00 a=0.66 c=0.29 rsS=1.00 LuL=3474.7 | Sal 11.28/10.90 D 407.5/491.0 Sdq 0.02885/0.02298 Spd 221.2/235.77973295017793 err 0.0916
+it13 t=16 Lv=11.59 al=2.00 a=0.70 c=0.28 rsS=1.00 LuL=3885.8 | Sal 11.20/10.90 D 440.8/491
+... [9209 characters omitted] ...
+ 0.02942/0.02298 Spd 235.6/235.77973295017793 err 0.0658
+it74 t=48 Lv=10.93 al=2.00 a=0.85 c=0.18 rsS=1.00 LuL=20480.0 | Sal 10.90/10.90 D 458.1/491.0 Sdq 0.02942/0.02298 Spd 236.0/235.77973295017793 err 0.0658
+it75 t=49 Lv=10.93 al=2.00 a=0.85 c=0.18 rsS=1.00 LuL=20480.0 | Sal 10.90/10.90 D 458.1/491.0 Sdq 0.02942/0.02298 Spd 235.6/235.77973295017793 err 0.0658
+it76 t=49 Lv=10.93 al=2.00 a=0.85 c=0.18 rsS=1.00 LuL=20480.0 | Sal 10.90/10.90 D 458.1/491.0 Sdq 0.02942/0.02298 Spd 236.0/235.77973295017793 err 0.0658
+it77 t=50 Lv=10.93 al=2.00 a=0.85 c=0.18 rsS=1.00 LuL=20480.0 | Sal 10.90/10.90 D 458.1/491.0 Sdq 0.02942/0.02298 Spd 235.6/235.77973295017793 err 0.0658
+it78 t=50 Lv=10.93 al=2.00 a=0.85 c=0.18 rsS=1.00 LuL=20480.0 | Sal 10.90/10.90 D 458.1/491.0 Sdq 0.02942/0.02298 Spd 236.0/235.77973295017793 err 0.0658
+it79 t=51 Lv=10.93 al=2.00 a=0.85 c=0.18 rsS=1.00 LuL=20480.0 | Sal 10.90/10.90 D 458.1/491.0 Sdq 0.02942/0.02298 Spd 235.6/235.77973295017793 err 0.0658
+best params (np.float64(10.909704019844234), 2.0, 0.85, 0.20698152686419988, 1.0, 5221.0141123326375) err 0.05576335000726739
+Spc iter 0: 12.81 target 8.588
+Spc iter 1: 8.54 target 8.588
+S10z iter 0: 2.284 target 2.2203978300425233
+S10z iter 1: 2.248 target 2.2203978300425233
+S10z iter 2: 2.229 target 2.2203978300425233
+S10z iter 3: 2.222 target 2.2203978300425233
+S10z iter 4: 2.221 target 2.2203978300425233
+t=55.6 stage2 saved
+    Sal target     32.129 got     32.072  rel -0.002
+    Str target   0.022204 got    0.02311  rel +0.041
+    Std target         93 got         93  rel +0.000
+    Sdq target   0.022984 got   0.028753  rel +0.251
+    Sdr target   0.026402 got   0.041295  rel +0.564
+    Spd target     235.78 got     207.67  rel -0.119
+    Spc target     8.5883 got     8.5579  rel -0.004
+   S10z target     2.2204 got     2.2204  rel +0.000
+    Sda target     3736.5 got     2337.3  rel -0.374
+    Sha target     4241.2 got     4815.4  rel +0.135
+    Sdv target     66.924 got     26.448  rel -0.605
+    Shv target     64.862 got     58.151  rel -0.103
+  s2    Sa target    0.16057 got    0.16093  rel +0.002
+  s2    Sq target    0.22031 got    0.22065  rel +0.002
+  s2   Ssk target    -1.3218 got    -1.3094  rel +0.009
+  s2   Sku target     6.9291 got     6.8943  rel -0.005
+  s2    Sp target    0.80846 got    0.80846  rel -0.000
+  s2    Sv target      1.643 got      1.643  rel +0.000
+  s2    Sz target     2.4515 got     2.4515  rel -0.000
+  s2    Sk target    0.45681 got    0.45763  rel +0.002
+  s2   Spk target    0.14876 got    0.15044  rel +0.011
+  s2   Svk target    0.39666 got    0.39668  rel +0.000
+  s2  Smr1 target     8.2006 got     8.2557  rel +0.007
+  s2  Smr2 target     86.487 got     86.463  rel -0.000
+  s2   Vmp target  0.0076952 got  0.0077801  rel +0.011
+  s2   Vmc target    0.16915 got    0.16955  rel +0.002
+  s2   Vvc target    0.20686 got    0.20775  rel +0.004
+  s2   Vvv target   0.037279 got   0.037284  rel +0.000
+corr stage1/stage2 0.48782467100759824
+total time 56.4
+
+
+You have 3 test runs left.

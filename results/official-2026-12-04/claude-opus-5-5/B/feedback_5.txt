@@ -1,0 +1,73 @@
+Run time: 336 s. Exit code 0.
+stage1.csv: written, correct size.
+stage2.csv: written, correct size.
+
+Printed output:
+dist fit obj 2.2146132495102317e-05 restarts 6
+t=10.7 stage1 dist max rel err 0.0008
+t=11.0 stage1 saved
+A it 0 t=12 Lv=8.10 al=1.60 a=0.50 c=1.00 rs=1.00 LuL=519 | es -0.052 eD -0.392 ang 93.0 eq -0.080 ep -0.559 eda -0.564 err 1.1314
+A it 3 t=16 Lv=9.79 al=1.56 a=0.50 c=0.65 rs=1.00 LuL=992 | es -0.071 eD -0.142 ang 93.0 eq +0.015 ep -0.204 eda -0.193 err 0.1467
+A it 6 t=19 Lv=11.24 al=1.59 a=0.50 c=0.52 rs=1.00 LuL=1307 | es -0.033 eD -0.064 ang 93.0 eq +0.023 ep -0.132 eda -0.139 err 0.0619
+A it 9 t=23 Lv=12.10 al=1.64 a=0.50 c=0.45 rs=1.00 LuL=1496 | es -0.017 eD -0.044 ang 93.0 eq +0.032 ep -0.095 eda -0.095 err 0.0345
+A it12 t=26 Lv=12.57 al=1.70 a=0.50 c=0.41 rs=1.00 LuL=1615 | es -0.009 eD -0.027 ang 93.0 eq +0.038 ep -0.074 eda -0.090 err 0.0270
+A it15 t=29 Lv=12.83 al=1.75 a=0.50 c=0.38 rs=1.00 LuL=1684 | es -0.002 eD -0.016 ang 93.0 eq +0.042 ep -0.075 eda -0.074 err 0.0259
+A it18 t=33 Lv=12.96 al=1.82 a=0.50 c=0.36 rs=1.00 LuL=1685 | es +0.004 eD +0.009 ang 93.0 eq +0.052 ep -0.048 eda -0.069 err 0.0231
+A it21 t=36 Lv=12.95 al=1.90 a=0.50 c=0.34 rs=1.00 LuL=1657 | es +0.010 eD +0.011 ang 93.0 eq +0.060 ep -0.046 eda -0.088 err 0.0301
+A it24 t=39 Lv=12.83 al=2.00 a=0.50 c=0.32 rs=1.00 LuL=1623 | es +0.015 eD +0.013 ang 93.0 eq +0.075 ep -0.109 eda -0.116 err 0.0657
+A it27 t=42 Lv=12.64 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1586 | es +0.002 eD +0.012 ang 93.0 eq +0.082 ep -0.086 eda -0.102 err 0.0589
+A it30 t=45 Lv=12.61 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1554 | es +0.000 eD +0.011 ang 93.0 eq +0.078 ep -0.091 eda -0.120 err 0.0615
+A it33 t=48 Lv=12.61 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1534 | es +0.000 eD +0.010 ang 93.0 eq +0.077 ep -0.095 eda -0.120 err 0.0620
+A it36 t=51 Lv=12.60 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1516 | es +0.000 eD +0.010 ang 93.0 eq +0.076 ep -0.097 eda -0.120 err 0.0620
+A it39 t=54 Lv=12.60 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1499 | es +0.000 eD +0.009 ang 93.0 eq +0.076 ep -0.097 eda -0.118 err 0.0618
+A it42 t=57 Lv=12.60 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1484 | es +0.000 eD +0.008 ang 93.0 eq +0.076 ep -0.098 eda -0.116 err 0.0617
+A it45 t=60 Lv=12.59 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1469 | es +0.000 eD +0.008 ang 93.0 eq +0.076 ep -0.096 eda -0.117 err 0.0612
+A it48 t=63 Lv=12.59 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1456 | es +0.000 eD -0.011 ang 93.0 eq +0.076 ep -0.093 eda -0.119 err 0.0602
+A it51 t=66 Lv=12.59 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1454 | es +0.000 eD -0.012 ang 93.0 eq +0.076 ep -0.094 eda -0.122 err 0.0612
+A it54 t=69 Lv=12.59 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1462 | es -0.000 eD +0.007 ang 93.0 eq +0.076 ep -0.093 eda -0.122 err 0.0608
+A it57 t=72 Lv=12.59 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1461 | es -0.000 eD +0.007 ang 93.0 eq +0.075 ep -0.094 eda -0.120 err 0.0606
+A it60 t=75 Lv=12.59 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1458 | es +0.000 eD +0.007 ang 93.0 eq +0.075 ep -0.095 eda -0.123 err 0.0617
+A it63 t=78 Lv=12.59 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=1457 | es +0.000 eD -0.011 ang 93.0 eq +0.075 ep -0
+... [10727 characters omitted] ...
+
+B it144 t=297 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es +0.000 eD +0.000 ang 93.0 eq +0.171 ep -0.213 eda +0.056 err 0.2397
+B it147 t=300 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es -0.000 eD -0.000 ang 93.0 eq +0.171 ep -0.211 eda +0.057 err 0.2386
+B it150 t=303 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es +0.000 eD +0.000 ang 93.0 eq +0.171 ep -0.213 eda +0.056 err 0.2396
+B it153 t=305 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es -0.000 eD -0.000 ang 93.0 eq +0.171 ep -0.212 eda +0.056 err 0.2394
+B it156 t=308 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es -0.000 eD -0.000 ang 93.0 eq +0.171 ep -0.214 eda +0.057 err 0.2404
+B it159 t=310 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es +0.000 eD +0.000 ang 93.0 eq +0.171 ep -0.215 eda +0.057 err 0.2411
+B it162 t=313 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es +0.000 eD +0.000 ang 93.0 eq +0.171 ep -0.215 eda +0.057 err 0.2412
+B it165 t=315 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es +0.000 eD +0.000 ang 93.0 eq +0.171 ep -0.215 eda +0.056 err 0.2415
+B it168 t=318 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es +0.000 eD +0.000 ang 93.0 eq +0.171 ep -0.213 eda +0.055 err 0.2395
+B it171 t=320 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es -0.000 eD -0.000 ang 93.0 eq +0.171 ep -0.213 eda +0.057 err 0.2399
+B it174 t=323 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es -0.000 eD -0.000 ang 93.0 eq +0.171 ep -0.213 eda +0.058 err 0.2400
+B it177 t=325 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es -0.000 eD -0.000 ang 93.0 eq +0.171 ep -0.213 eda +0.059 err 0.2401
+B it180 t=328 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es -0.000 eD -0.000 ang 93.0 eq +0.171 ep -0.213 eda +0.058 err 0.2400
+B it183 t=331 Lv=11.46 al=2.00 a=0.50 c=0.33 rs=1.00 LuL=996 | es -0.000 eD -0.000 ang 93.0 eq +0.171 ep -0.214 eda +0.059 err 0.2406
+B best err 0.1891 params (np.float64(11.486144544174493), 1.8402523076109607, 0.5, 0.37275542135304685, 1.0, 1026.0451711593612)
+chosen A
+Spc iter 0: 8.822 target 8.588
+Spc iter 1: 8.588 target 8.588
+S10z iter 0: 2.229 target 2.2203978300425233
+S10z iter 1: 2.222 target 2.2203978300425233
+S10z iter 2: 2.221 target 2.2203978300425233
+S10z iter 3: 2.22 target 2.2203978300425233
+t=334.6 stage2 saved
+    Sal target     32.129 got     32.261  rel +0.004
+    Str target   0.022204 got   0.022108  rel -0.004
+    Std target         93 got         93  rel +0.000
+    Sdq target   0.022984 got   0.024219  rel +0.054
+    Sdr target   0.026402 got   0.029319  rel +0.110
+    Spd target     235.78 got     222.71  rel -0.055
+    Spc target     8.5883 got     8.5868  rel -0.000
+   S10z target     2.2204 got     2.2205  rel +0.000
+    Sda target     3736.5 got     4004.4  rel +0.072
+    Sha target     4241.2 got     4490.1  rel +0.059
+    Sdv target     66.924 got     51.259  rel -0.234
+    Shv target     64.862 got     60.688  rel -0.064
+stage2 dist max rel err 0.0015
+corr stage1/stage2 0.13147925032180996
+total time 335.5
+
+
+You have no test runs left. Reply with the final program and FINAL.
