@@ -311,6 +311,8 @@ def apply(a):
     run_dir = Path(a.run_dir)
     program = run_dir / "program_final.py"
     rec = json.loads((run_dir / "record.json").read_text())
+    if not a.samples:
+        a.samples = [name for name, row in io.catalog().items() if row.get("priority") == "high"]
     given = {1: _names(STAGE1_FAMILIES), 2: _names(STAGE1_FAMILIES + STAGE2_FAMILIES)}
     out_root = run_dir / "surfaces"
     rows_out, summary = [], []
@@ -407,7 +409,7 @@ def main():
     w.set_defaults(func=write)
     r = sub.add_parser("apply", help="run a written program on surfaces and score it")
     r.add_argument("run_dir")
-    r.add_argument("--samples", nargs="+", required=True)
+    r.add_argument("--samples", nargs="+", default=None, help="default: the high-priority surfaces in the catalog")
     r.add_argument("--repeats", type=int, default=3)
     r.add_argument("--jobs", type=int, default=1, help="surfaces to run at once")
     r.set_defaults(func=apply)
