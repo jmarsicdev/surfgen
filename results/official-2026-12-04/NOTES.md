@@ -1,0 +1,14 @@
+## Notes
+
+- **Sample_23 is the example surface.** Its parameter values are shown to every model in the prompt, and models
+  that test do so against it. It scores highest for every model. Use the "without the example" column for comparisons.
+- **Models may test or not.** The prompt allows up to five test runs on the example. GPT-6.2 Sol's Code A used none.
+- **A cut-off attempt is excluded.** Gemini 4 Neon's first Code A attempt wrote the word FINAL and retracted it in the
+  same reply; the harness at that time ended the session there. The rule was corrected (FINAL counts only as the
+  last line of a reply) and the attempt was rerun. The excluded attempt cost about $0.86 and is kept locally as
+  `runs/20261204-122844_codegen_gemini_gemini-4-neon_high_A-invalid-cut-off-by-harness`.
+- **No model fallback.** A request stopped by a provider's safety filter is recorded as refused, not rerouted.
+- **Parameter code is unvalidated.** Targets and scores both come from `surfgen.params`. Programs and outputs are
+  saved, so scores can be recomputed when validated code is swapped in. The example values in the prompt would
+  change with it.
+- **Sample_26 is identical to Sample_13** in the supplied data: that scan had no form to remove.

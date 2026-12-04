@@ -1,0 +1,54 @@
+Run time: 140 s. Exit code 0.
+stage1.csv: written, correct size.
+stage2.csv: written, correct size.
+
+Printed output:
+Grid: 1024x1024, dx=2.946882568651954 um, workers=4
+Height distribution solved in 1.42s
+Stage 1 generated in 0.08s
+[Phase 1 done in 7.0s] nfev=19, cost=0.000052
+[Probe] 1 full eval = 0.70s, budget = 160 evals, init_cost = 9.69938
+[Phase 2A done in 108.9s] total_evals=172, best_cost=0.06781
+[Phase 2B done in 135.7s] total_evals=222, best_cost=0.06077
+Stage 2 generated in 137.16s
+
+Stage 1 <-> Stage 2 Pearson correlation: 0.4965
+
+--- STAGE 1 PARAMETERS ---
+  Sa    : target=   0.16057  stage1=   0.16056 ( -0.01%)  stage2=   0.16056 ( -0.01%)
+  Sq    : target=   0.22031  stage1=   0.22028 ( -0.01%)  stage2=   0.22027 ( -0.02%)
+  Ssk   : target=   -1.3218  stage1=   -1.3216 ( +0.01%)  stage2=   -1.3212 ( +0.05%)
+  Sku   : target=    6.9291  stage1=    6.9287 ( -0.00%)  stage2=     6.923 ( -0.09%)
+  Sp    : target=   0.80846  stage1=   0.80846 ( +0.00%)  stage2=   0.80846 ( +0.00%)
+  Sv    : target=     1.643  stage1=     1.643 ( +0.00%)  stage2=     1.643 ( +0.00%)
+  Sz    : target=    2.4515  stage1=    2.4515 ( +0.00%)  stage2=    2.4515 ( +0.00%)
+  Sk    : target=   0.45681  stage1=   0.45688 ( +0.01%)  stage2=   0.45688 ( +0.01%)
+  Spk   : target=   0.14876  stage1=   0.14874 ( -0.02%)  stage2=    0.1487 ( -0.04%)
+  Svk   : target=   0.39666  stage1=   0.39661 ( -0.01%)  stage2=   0.39658 ( -0.02%)
+  Smr1  : target=    8.2006  stage1=    8.2011 ( +0.01%)  stage2=     8.201 ( +0.00%)
+  Smr2  : target=    86.487  stage1=     86.46 ( -0.03%)  stage2=     86.46 ( -0.03%)
+  Vmp   : target= 0.0076952  stage1=  0.007694 ( -0.02%)  stage2= 0.0076922 ( -0.04%)
+  Vmc   : target=   0.16915  stage1=   0.16914 ( -0.00%)  stage2=   0.16914 ( -0.00%)
+  Vvc   : target=   0.20686  stage1=   0.20685 ( -0.00%)  stage2=   0.20685 ( -0.00%)
+  Vvv   : target=  0.037279  stage1=  0.037272 ( -0.02%)  stage2=   0.03727 ( -0.02%)
+
+--- STAGE 2 PARAMETERS ---
+  Sal   : target=    32.129  stage2=    31.858 ( -0.85%)
+  Str   : target=  0.022204  stage2=  0.022259 ( +0.25%)
+  Std   : target=        93  stage2=    93.613 ( +0.66%)
+  Sdq   : target=  0.022984  stage2=    0.0244 ( +6.16%)
+  Sdr   : target=  0.026402  stage2=  0.029743 (+12.66%)
+  Spd   : target=    235.78  stage2=    231.39 ( -1.86%)
+  Spc   : target=    8.5883  stage2=    8.2432 ( -4.02%)
+  S10z  : target=    2.2204  stage2=    2.2221 ( +0.08%)
+  Sda   : target=    3736.5  stage2=    3789.4 ( +1.41%)
+  Sha   : target=    4241.2  stage2=    4321.8 ( +1.90%)
+  Sdv   : target=    66.924  stage2=    67.723 ( +1.19%)
+  Shv   : target=    64.862  stage2=    60.691 ( -6.43%)
+
+ACF modes check: biased=(Sal=31.86, Str=0.0223)  unbiased=(Sal=32.02, Str=0.0155)  circular=(Sal=31.14, Str=0.0240)
+
+Total time: 139.62s
+
+
+You have 3 test runs left.

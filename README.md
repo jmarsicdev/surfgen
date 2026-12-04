@@ -3,7 +3,10 @@
 Benchmark: can a model regenerate a measured surface from its ISO 25178-2 areal parameters alone?
 The design is in `docs/proposal.md` and `docs/outline.pdf`.
 
-Results: three Opus 5.5 programs compared in [`results/codegen-opus-5-5-abc/`](results/codegen-opus-5-5-abc/README.md); the first
+**Official runs (Claude Opus 5.5, GPT-6.2 Sol, Gemini 4 Neon; Code A, B, C each):
+[`results/official-2026-12-04/`](results/official-2026-12-04/README.md).**
+
+Earlier pilots: three Opus 5.5 programs compared in [`results/codegen-opus-5-5-abc/`](results/codegen-opus-5-5-abc/README.md); the first
 code-generation baseline is in [`results/codegen-opus-5-5/`](results/codegen-opus-5-5/README.md);
 the earlier text-grid pilots are in [`results/README.md`](results/README.md).
 
