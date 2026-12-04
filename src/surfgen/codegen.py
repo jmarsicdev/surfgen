@@ -160,8 +160,17 @@ def test_feedback(res: dict, inp: dict) -> str:
 # ---------------------------------------------------------------- model conversation
 
 def extract_program(text: str) -> str | None:
-    blocks = re.findall(r"```(?:python|py)?[ \t]*\n(.*?)```", text, flags=re.S)
-    return max(blocks, key=len) if blocks else None
+    """The last python code block in the reply: if a model revises itself, its last word counts."""
+    blocks = re.findall(r"```(?:python|py)[ \t]*\n(.*?)```", text, flags=re.S)  # fences marked as python
+    if not blocks:
+        blocks = re.findall(r"```[ \t]*\n(.*?)```", text, flags=re.S)             # otherwise unmarked fences
+    return blocks[-1] if blocks else None
+
+
+def declared_final(text: str) -> bool:
+    """FINAL counts only as the last line of the reply, as the prompt specifies ("followed by the word FINAL")."""
+    lines = [ln.strip() for ln in text.strip().splitlines() if ln.strip()]
+    return bool(lines) and lines[-1].strip("*`_ ") == "FINAL"
 
 
 def environment() -> dict:
@@ -200,7 +209,7 @@ def write(a):
             if code:
                 program = run_dir / f"program_{turn}.py"
                 program.write_text(code)
-            final = bool(re.search(r"^\s*FINAL\s*$", text, flags=re.M))
+            final = declared_final(text)
             t = {"turn": turn, **r, "has_program": bool(code), "said_final": final}
             record["turns"].append(t)
             print(f"turn {turn}: output {t['output']} tokens (thinking {t['thinking']}), stop {t['stop_reason']}, "
