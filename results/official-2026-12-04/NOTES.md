@@ -3,6 +3,9 @@
 - **Sample_23 is the example surface.** Its parameter values are shown to every model in the prompt, and models
   that test do so against it. It scores highest for every model. Use the "without the example" column for comparisons.
 - **Models may test or not.** The prompt allows up to five test runs on the example. GPT-6.2 Sol's Code A used none.
+- **GPT-6.2 Sol's Code C fails at stage 2 on every surface.** It writes stage 1, then stops with an error in its
+  own autocorrelation code (`RuntimeError: input and output rank must be > 0`). It was submitted without a test
+  run. It is reported as a failure, not rerun; its stage 1 scores are valid.
 - **A cut-off attempt is excluded.** Gemini 4 Neon's first Code A attempt wrote the word FINAL and retracted it in the
   same reply; the harness at that time ended the session there. The rule was corrected (FINAL counts only as the
   last line of a reply) and the attempt was rerun. The excluded attempt cost about $0.86 and is kept locally as

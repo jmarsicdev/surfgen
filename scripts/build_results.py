@@ -67,7 +67,7 @@ def stage_totals(p, sample, stage):
 
 def main():
     out = Path(sys.argv[1])
-    progs = sorted((load(Path(r)) for r in sys.argv[2:]), key=lambda p: (list(NAMES).index(p["model"]), p["tag"]))
+    progs = sorted((load(Path(r)) for r in sys.argv[2:] if (Path(r) / "program_final.py").exists()), key=lambda p: (list(NAMES).index(p["model"]), p["tag"]))
     for p in progs:
         export(p, out / p["model"] / p["tag"])
     done = [p for p in progs if p["summary"]]
@@ -113,20 +113,25 @@ def main():
             t2x = [e["within10"] for e in s2 if e["sample"] != "Sample_23"]
             corr = [e["stage1_correlation"] for e in s2 if e.get("stage1_correlation") is not None]
             sec = [e["seconds"] for e in s2]
+            if not t2:  # the program produced no valid stage 2 surface
+                s1_mean = f"{np.mean(s1):.1f}" if s1 else "failed"
+                L.append(f"| {NAMES[p['model']]} | {p['tag']} | {s1_mean} | failed | – | failed | – | – |")
+                continue
             L.append(f"| {NAMES[p['model']]} | {p['tag']} | {np.mean(s1):.1f} | {np.mean(t2):.1f} | {min(t2)}–{max(t2)} | {np.mean(t2x):.1f} | "
                      f"{min(corr):.2f}–{max(corr):.2f} | {min(sec):.0f}–{max(sec):.0f} |")
         L += ["", "## Stage 2 score by surface", "", "Parameters within 10%, out of 28, for the three runs.", "",
               "| Surface | " + " | ".join(f"{NAMES[p['model']].split()[0]} {p['tag']}" for p in done) + " |",
               "| --- | " + " | ".join("---" for _ in done) + " |"]
         for s in samples:
-            L.append(f"| {s}, {SURFACES[s]} | " + " | ".join(", ".join(map(str, stage_totals(p, s, 2))) or "–" for p in done) + " |")
+            L.append(f"| {s}, {SURFACES[s]} | " + " | ".join(", ".join(map(str, stage_totals(p, s, 2))) or "failed" for p in done) + " |")
         L += ["", "## Which metrics matched at stage 2", "",
               "Number of surfaces, out of " + str(len(samples)) + ", on which the metric was within 10% (mean error over the three runs).", "",
               "| Family | Metric | " + " | ".join(f"{NAMES[p['model']].split()[0]} {p['tag']}" for p in done) + " |",
               "| --- | --- | " + " | ".join("---" for _ in done) + " |"]
         for fam, names in FAM.items():
             for n in names:
-                cells = [str(sum(np.mean(p["err"][(s, "2", n)]) <= 0.10 for s in samples if p["err"][(s, "2", n)])) for p in done]
+                cells = [str(sum(np.mean(p["err"][(s, "2", n)]) <= 0.10 for s in samples if p["err"][(s, "2", n)]))
+                         if any(p["err"][(s, "2", n)] for s in samples) else "failed" for p in done]
                 L.append(f"| {fam} | {n} | " + " | ".join(cells) + " |")
         L += ["", "## Typical error at stage 2", "",
               "Median relative error across surfaces, in percent. Std is the lay direction error in degrees.", "",
@@ -135,7 +140,11 @@ def main():
         for n in ["Ssk", "Sku", "Smr1", "Spk", "Sal", "Str", "Std", "Sdq", "Sdr", "Spd", "Spc", "S10z", "Sda", "Sha", "Sdv", "Shv"]:
             cells = []
             for p in done:
-                v = np.median([np.mean(p["err"][(s, "2", n)]) for s in samples if p["err"][(s, "2", n)]])
+                vals = [np.mean(p["err"][(s, "2", n)]) for s in samples if p["err"][(s, "2", n)]]
+                if not vals:
+                    cells.append("failed")
+                    continue
+                v = np.median(vals)
                 cells.append(f"{v * 90:.0f}°" if n == "Std" else f"{100 * v:.0f}%")
             L.append(f"| {n} | " + " | ".join(cells) + " |")
         L += ["", "## By model", "", "Mean over that model's programs.", "",
@@ -144,9 +153,13 @@ def main():
             ps = [p for p in done if p["model"] == m]
             if not ps:
                 continue
-            means = [np.mean([e["within10"] for e in p["summary"] if e["stage"] == 2 and e["valid"]]) for p in ps]
+            per = {p["tag"]: [e["within10"] for e in p["summary"] if e["stage"] == 2 and e["valid"]] for p in ps}
+            means = [np.mean(v) for v in per.values() if v]
+            failed = [t for t, v in per.items() if not v]
             total = sum(cost(p) for p in progs if p["model"] == m)
-            L.append(f"| {name} | {', '.join(p['tag'] for p in ps)} | {np.mean(means):.1f} | {min(means):.1f}–{max(means):.1f} | ${total:.2f} |")
+            label = ", ".join(per) + (f" ({', '.join(failed)} failed at stage 2, left out of the mean)" if failed else "")
+            L.append(f"| {name} | {label} | {np.mean(means):.1f} | {min(means):.1f}–{max(means):.1f} | ${total:.2f} |" if means else
+                     f"| {name} | {label} | failed | – | ${total:.2f} |")
         L += ["", "## Figures", "", "Measured scan, stage 1, stage 2 and radially averaged PSD, run 1.", "",
               "| Surface | " + " | ".join(f"{NAMES[p['model']].split()[0]} {p['tag']}" for p in done) + " |",
               "| --- | " + " | ".join("---" for _ in done) + " |"]

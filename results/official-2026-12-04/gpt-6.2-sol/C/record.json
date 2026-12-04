@@ -1,0 +1,40 @@
+{
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "client": "openai-api (responses)",
+  "tag": "C",
+  "example_sample": "Sample_23",
+  "time_limit_min": 10,
+  "max_test_runs": 5,
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "platform": "Linux-7.3.6-arch1-2-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 9 9900X 12-Core Processor",
+    "cpu_count": 24
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "input": 961,
+      "output": 17871,
+      "thinking": 8073,
+      "stop_reason": "completed",
+      "refused": false,
+      "wall_seconds": 284.62787318229675,
+      "served_model": "gpt-6.2-sol",
+      "has_program": true,
+      "said_final": true
+    }
+  ],
+  "final": true,
+  "refused": false,
+  "tokens": {
+    "input": 961,
+    "output": 17871
+  },
+  "served_models": [
+    "gpt-6.2-sol"
+  ]
+}
