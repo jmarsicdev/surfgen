@@ -178,6 +178,11 @@ def main():
                     f = out / "montages" / f"{s}_stage{stage}.jpg"
                     if f.exists():
                         L += [f"### {s}, {SURFACES[s]}: stage {stage}", "", f"![{s} stage {stage}](montages/{f.name})", ""]
+                    g = out / "montages" / f"{s}_stage{stage}_fullrange.jpg"
+                    if g.exists():
+                        L += ["The same surfaces with the colour scale covering the measured scan's full height range. "
+                              "Fine texture is fainter, but the height of the tallest features can be read.", "",
+                              f"![{s} stage {stage}, full range](montages/{g.name})", ""]
         L += ["", "## Figures by program", "", "Measured scan, stage 1, stage 2 and radially averaged PSD, run 1.", "",
               "| Surface | " + " | ".join(f"{NAMES[p['model']].split()[0]} {p['tag']}" for p in done) + " |",
               "| --- | " + " | ".join("---" for _ in done) + " |"]

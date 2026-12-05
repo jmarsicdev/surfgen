@@ -23,6 +23,8 @@ from surfgen import io, params
 SHORT = {"claude-opus-5-5": "Opus 5.5", "gpt-6.2-sol": "GPT-6.2 Sol", "gemini-4-neon": "Gemini 4 Neon"}
 COLOR = {"claude-opus-5-5": "tab:orange", "gpt-6.2-sol": "tab:green", "gemini-4-neon": "tab:blue"}
 ORDER = list(SHORT)
+# Surfaces whose tallest features far exceed the shared scale also get sheets drawn over the full measured range.
+FULL_RANGE = {"Sample_25"}
 
 
 def main():
@@ -41,14 +43,16 @@ def main():
         z_ref = params.prepare(ref["z_um"], dx, 0.0)
         lim = np.percentile(np.abs(z_ref), 99.5)
         process = io.catalog()[sample]["process"]
-        for stage in (1, 2):
+        sheets = [(1, False), (2, False)] + ([(1, True), (2, True)] if sample in FULL_RANGE else [])
+        for stage, full in sheets:
+            vmin, vmax = (float(z_ref.min()), float(z_ref.max())) if full else (-lim, lim)
             n = len(progs) + 2
             cols = 4
             rows = int(np.ceil(n / cols))
             fig, axes = plt.subplots(rows, cols, figsize=(4.9 * cols, 4.7 * rows))
             axes = axes.ravel()
             extent = [0, z_ref.shape[1] * dx / 1000, z_ref.shape[0] * dx / 1000, 0]
-            im = axes[0].imshow(z_ref, cmap="viridis", vmin=-lim, vmax=lim, extent=extent)
+            im = axes[0].imshow(z_ref, cmap="viridis", vmin=vmin, vmax=vmax, extent=extent)
             fig.colorbar(im, ax=axes[0], label="height (µm)", shrink=0.8, extend="both")
             axes[0].set_title(f"Measured scan\nheights {z_ref.min():.3g} to {z_ref.max():.3g} µm", fontsize=10.5, fontweight="bold")
             psd_ax = axes[n - 1]
@@ -64,7 +68,7 @@ def main():
                     ax.set_xticks([]); ax.set_yticks([])
                     continue
                 z = params.prepare(np.loadtxt(path, delimiter=",", ndmin=2), dx, 0.0)
-                im = ax.imshow(z, cmap="viridis", vmin=-lim, vmax=lim, extent=extent)
+                im = ax.imshow(z, cmap="viridis", vmin=vmin, vmax=vmax, extent=extent)
                 fig.colorbar(im, ax=ax, label="height (µm)", shrink=0.8, extend="both")
                 ax.set_title(f"{name}\n{entry['within10']} of 28 matched, PSD diff {entry['psd_log10_rms']:.2f}\n"
                              f"heights {z.min():.3g} to {z.max():.3g} µm", fontsize=10)
@@ -81,11 +85,14 @@ def main():
                 ax.tick_params(labelsize=8)
             for ax in axes[n:]:
                 ax.axis("off")
-            fig.suptitle(f"{sample} ({process}): stage {stage} surfaces, run 1. Heights after least-squares plane removal. "
-                         f"Every panel uses the same colour scale, ±{lim:.3g} µm (99.5th percentile of the measured |height|); "
-                         f"values beyond it are drawn at the end colours.", fontsize=12, wrap=True)
+            scale = (f"Full-range version: every panel uses the same colour scale, {vmin:.3g} to {vmax:.3g} µm, the full range of the "
+                     f"measured scan, so no measured height is clipped." if full else
+                     f"Every panel uses the same colour scale, ±{lim:.3g} µm (99.5th percentile of the measured |height|); "
+                     f"values beyond it are drawn at the end colours.")
+            fig.suptitle(f"{sample} ({process}): stage {stage} surfaces, run 1. Heights after least-squares plane removal. {scale}",
+                         fontsize=12, wrap=True)
             fig.tight_layout(rect=[0, 0, 1, 0.96], h_pad=2.2)
-            fig.savefig(out / f"{sample}_stage{stage}.jpg", dpi=75, pil_kwargs={"quality": 85})
+            fig.savefig(out / f"{sample}_stage{stage}{'_fullrange' if full else ''}.jpg", dpi=75, pil_kwargs={"quality": 85})
             plt.close(fig)
         print("wrote", sample)
 

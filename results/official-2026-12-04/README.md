@@ -161,9 +161,17 @@ The measured scan beside run 1 of every program, with all spectra overlaid. Heig
 
 ![Sample_25 stage 2](montages/Sample_25_stage2.jpg)
 
+The same surfaces with the colour scale covering the measured scan's full height range. Fine texture is fainter, but the height of the tallest features can be read.
+
+![Sample_25 stage 2, full range](montages/Sample_25_stage2_fullrange.jpg)
+
 ### Sample_25, LPBF Inconel 625: stage 1
 
 ![Sample_25 stage 1](montages/Sample_25_stage1.jpg)
+
+The same surfaces with the colour scale covering the measured scan's full height range. Fine texture is fainter, but the height of the tallest features can be read.
+
+![Sample_25 stage 1, full range](montages/Sample_25_stage1_fullrange.jpg)
 
 ### Sample_15, SLA alumina: stage 2
 
