@@ -3,7 +3,8 @@
     python -I scripts/build_montages.py results/official-2026-12-04/montages RUN_DIR [RUN_DIR ...]
 
 Writes <surface>_stage1.jpg and <surface>_stage2.jpg. Uses run 1 of each program. All panels of a
-sheet share one colour scale, set from the measured scan.
+sheet share one colour scale, set from the measured scan (99.5th percentile of |height|), and each panel
+has a colour bar and states its own full height range.
 """
 from __future__ import annotations
 
@@ -44,11 +45,12 @@ def main():
             n = len(progs) + 2
             cols = 4
             rows = int(np.ceil(n / cols))
-            fig, axes = plt.subplots(rows, cols, figsize=(4.3 * cols, 4.1 * rows))
+            fig, axes = plt.subplots(rows, cols, figsize=(4.9 * cols, 4.7 * rows))
             axes = axes.ravel()
             extent = [0, z_ref.shape[1] * dx / 1000, z_ref.shape[0] * dx / 1000, 0]
-            axes[0].imshow(z_ref, cmap="viridis", vmin=-lim, vmax=lim, extent=extent)
-            axes[0].set_title("Measured scan", fontsize=12, fontweight="bold")
+            im = axes[0].imshow(z_ref, cmap="viridis", vmin=-lim, vmax=lim, extent=extent)
+            fig.colorbar(im, ax=axes[0], label="height (µm)", shrink=0.8, extend="both")
+            axes[0].set_title(f"Measured scan\nheights {z_ref.min():.3g} to {z_ref.max():.3g} µm", fontsize=10.5, fontweight="bold")
             psd_ax = axes[n - 1]
             f, pw = params.radial_psd(z_ref, dx)
             psd_ax.loglog(f, pw, color="black", lw=2.2, label="measured")
@@ -62,8 +64,10 @@ def main():
                     ax.set_xticks([]); ax.set_yticks([])
                     continue
                 z = params.prepare(np.loadtxt(path, delimiter=",", ndmin=2), dx, 0.0)
-                ax.imshow(z, cmap="viridis", vmin=-lim, vmax=lim, extent=extent)
-                ax.set_title(f"{name}\n{entry['within10']} of 28 matched, PSD diff {entry['psd_log10_rms']:.2f}", fontsize=10.5)
+                im = ax.imshow(z, cmap="viridis", vmin=-lim, vmax=lim, extent=extent)
+                fig.colorbar(im, ax=ax, label="height (µm)", shrink=0.8, extend="both")
+                ax.set_title(f"{name}\n{entry['within10']} of 28 matched, PSD diff {entry['psd_log10_rms']:.2f}\n"
+                             f"heights {z.min():.3g} to {z.max():.3g} µm", fontsize=10)
                 f, pw = params.radial_psd(z, dx)
                 psd_ax.loglog(f, pw, color=COLOR[p["model"]], lw=0.9, alpha=0.8)
             for m in ORDER:
@@ -73,11 +77,14 @@ def main():
             psd_ax.legend(fontsize=9)
             for ax in axes[:n - 1]:
                 ax.set_xlabel("x (mm)", fontsize=9)
+                ax.set_ylabel("y (mm)", fontsize=9)
                 ax.tick_params(labelsize=8)
             for ax in axes[n:]:
                 ax.axis("off")
-            fig.suptitle(f"{sample} ({process}): stage {stage} surfaces, run 1, common colour scale ±{lim:.3g} µm", fontsize=14)
-            fig.tight_layout(rect=[0, 0, 1, 0.975])
+            fig.suptitle(f"{sample} ({process}): stage {stage} surfaces, run 1. Heights after least-squares plane removal. "
+                         f"Every panel uses the same colour scale, ±{lim:.3g} µm (99.5th percentile of the measured |height|); "
+                         f"values beyond it are drawn at the end colours.", fontsize=12, wrap=True)
+            fig.tight_layout(rect=[0, 0, 1, 0.96], h_pad=2.2)
             fig.savefig(out / f"{sample}_stage{stage}.jpg", dpi=75, pil_kwargs={"quality": 85})
             plt.close(fig)
         print("wrote", sample)

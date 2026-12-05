@@ -169,8 +169,10 @@ def main():
                      f"| {name} | {label} | failed | – | {extras} | ${total:.2f} |")
         if (out / "montages").is_dir():
             L += ["", "## Surfaces side by side", "",
-                  "The measured scan beside run 1 of every program, on one colour scale per sheet, with all spectra "
-                  "overlaid. Built by `scripts/build_montages.py`.", ""]
+                  "The measured scan beside run 1 of every program, with all spectra overlaid. Heights are in µm after "
+                  "least-squares plane removal. Every panel of a sheet uses the same colour scale, set to the 99.5th "
+                  "percentile of the measured scan's absolute height; values beyond it are drawn at the end colours, "
+                  "so each panel's title also gives its full height range. Built by `scripts/build_montages.py`.", ""]
             for s in samples:
                 for stage in (2, 1):
                     f = out / "montages" / f"{s}_stage{stage}.jpg"
