@@ -1,0 +1,56 @@
+Run time: 162 s. Exit code 0.
+stage1.csv: written, correct size.
+stage2.csv: written, correct size.
+
+Printed output:
+Stage 1 generated in 1.38s
+[Stage2] After TRF-1 (160 evals, t=132.5s): cost=0.00254
+  TRF1: Sal=32.33(32.13) Str=0.0222(0.0222) Std=92.8(93.0) Sdq=0.02311(0.02298) Spd=237.8(235.8) Spc=8.55(8.59) Sha=4206(4241) Sda=3868(3737) Shv=66.8(64.9) Sdv=66.6(66.9)
+[Stage2] After TRF-2 (188 evals, t=155.5s): cost=0.00240
+  Best ang_off=-0.44 deg, alpha2=-0.472, alpha3=+0.546
+Stage 2 generated in 159.00s
+
+--- Stage 2 Verification (Stage 1 params) ---
+  Sa   : target=   0.16057  got=   0.16055  err= -0.01%
+  Sq   : target=   0.22031  got=   0.22034  err= +0.01%
+  Ssk  : target=   -1.3218  got=   -1.3214  err= +0.03%
+  Sku  : target=    6.9291  got=    6.9249  err= -0.06%
+  Sp   : target=   0.80846  got=   0.80846  err= -0.00%
+  Sv   : target=     1.643  got=     1.643  err= +0.00%
+  Sz   : target=    2.4515  got=    2.4515  err= -0.00%
+  Sk   : target=   0.45681  got=   0.45674  err= -0.02%
+  Spk  : target=   0.14876  got=   0.14874  err= -0.01%
+  Svk  : target=   0.39666  got=   0.39664  err= -0.01%
+  Smr1 : target=    8.2006  got=    8.2001  err= -0.01%
+  Smr2 : target=    86.487  got=    86.488  err= +0.00%
+  Vmp  : target= 0.0076952  got= 0.0076951  err= -0.00%
+  Vmc  : target=   0.16915  got=   0.16915  err= +0.00%
+  Vvc  : target=   0.20686  got=   0.20687  err= +0.01%
+  Vvv  : target=  0.037279  got=   0.03728  err= +0.00%
+
+--- Stage 2 Verification (Stage 2 params) ---
+  Sal  : target=    32.129  got=    32.229  err= +0.31%
+  Str  : target=  0.022204  got=  0.022128  err= -0.34%
+  Std  : target=        93  got=    92.834  err= -0.18%
+  Sdq  : target=  0.022984  got=  0.023179  err= +0.85%
+  Sdr  : target=  0.026402  got=  0.026845  err= +1.68%
+  Spd  : target=    235.78  got=    238.96  err= +1.35%
+  Spc  : target=    8.5883  got=    8.5777  err= -0.12%
+  S10z : target=    2.2204  got=    2.2205  err= +0.01%
+  Sda  : target=    3736.5  got=    3837.3  err= +2.70%
+  Sha  : target=    4241.2  got=    4184.7  err= -1.33%
+  Sdv  : target=    66.924  got=    66.766  err= -0.24%
+  Shv  : target=    64.862  got=    66.641  err= +2.74%
+
+--- Diagnostics ---
+  ACF periodic: Sal=32.94 Str=0.0219 Rmax=1505.7
+  ACF biased:   Sal=32.23 Str=0.0221 Rmax=1456.5
+  Sdq fwd=0.02318 cen=0.02108 7pt=0.02339 | Sdr fwd=0.02685% tri=0.02684%
+  Hills/Dales interior-only: Sha_int=4229 Sda_int=3823 Shv_int=64.81 Sdv_int=62.75 (n_peaks=2176, n_pits=2373)
+  Plane tilt RMS: stage1=0.035% Sq, stage2=0.094% Sq
+  Plane-leveled Sq=0.22034 (vs 0.22034), Sp=0.80839, Sv=1.6427
+  Pearson corr(stage1, stage2) = 0.3114
+Saved CSVs in 0.17s. Total runtime: 161.38s
+
+
+You have 1 test run left.

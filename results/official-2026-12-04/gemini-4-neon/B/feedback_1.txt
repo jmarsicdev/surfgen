@@ -1,0 +1,48 @@
+Run time: 57 s. Exit code 1.
+stage1.csv: not written.
+stage2.csv: not written.
+
+Printed output:
+Stage 1 generated in 1.41s
+
+--- Stage 1 Verification ---
+  Sa   : target=   0.16057  got=   0.16056  err= -0.01%
+  Sq   : target=   0.22031  got=   0.22035  err= +0.02%
+  Ssk  : target=   -1.3218  got=   -1.3218  err= -0.00%
+  Sku  : target=    6.9291  got=    6.9304  err= +0.02%
+  Sp   : target=   0.80846  got=   0.80846  err= +0.00%
+  Sv   : target=     1.643  got=     1.643  err= +0.00%
+  Sz   : target=    2.4515  got=    2.4515  err= +0.00%
+  Sk   : target=   0.45681  got=   0.45674  err= -0.02%
+  Spk  : target=   0.14876  got=   0.14876  err= -0.00%
+  Svk  : target=   0.39666  got=   0.39666  err= -0.00%
+  Smr1 : target=    8.2006  got=    8.2001  err= -0.01%
+  Smr2 : target=    86.487  got=    86.488  err= +0.00%
+  Vmp  : target= 0.0076952  got= 0.0076958  err= +0.01%
+  Vmc  : target=   0.16915  got=   0.16915  err= +0.00%
+  Vvc  : target=   0.20686  got=   0.20687  err= +0.01%
+  Vvv  : target=  0.037279  got=  0.037281  err= +0.01%
+[Stage2] Init loss=57.1330 (t=0.8s)
+  Init: Sal=155.36(32.13) Str=0.1059(0.0222) Std=90.2(93.0) Sdq=0.01057(0.02298) Spd=26.7(235.8) Spc=2.58(8.59) Sha=37473(4241) Sda=21785(3737) Shv=1106.9(64.9) Sdv=615.0(66.9)
+[Stage2] After Powell (61 evals, t=52.0s): best_loss=6.4386
+
+Stage 2 generated in 54.57s
+
+
+Error output:
+Traceback (most recent call last):
+  File "/tmp/work/program.py", line 1166, in <module>
+    main()
+  File "/tmp/work/program.py", line 1129, in main
+    m2_sp_p = compute_acf_spatial(z2, dx_um, mode="periodic")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/work/program.py", line 184, in compute_acf_spatial
+    r_vals = np.array([ray_crossing(th) for th in angles])
+                       ^^^^^^^^^^^^^^^^
+  File "/tmp/work/program.py", line 170, in ray_crossing
+    (1 - fy) * fx * acf_c[y0, x0 + 1] +
+                    ~~~~~^^^^^^^^^^^^
+IndexError: index 1024 is out of bounds for axis 1 with size 1024
+
+
+You have 4 test runs left.

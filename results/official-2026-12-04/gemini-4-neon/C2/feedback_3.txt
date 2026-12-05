@@ -1,0 +1,85 @@
+Run time: 94 s. Exit code 0.
+stage1.csv: written, correct size.
+stage2.csv: written, correct size.
+
+Printed output:
+Grid: 1024x1024, dx=2.946882568651954 um
+Stage 1 generated in 0.63s
+
+--- Stage 1 Verification (plane tilt cx=-2.91e-06, cy=-6.10e-06) ---
+  Sa   : target=   0.16057  got=   0.16091  err= +0.21%
+  Sq   : target=   0.22031  got=   0.22035  err= +0.02%
+  Ssk  : target=   -1.3218  got=   -1.2866  err= +2.66%
+  Sku  : target=    6.9291  got=    6.8293  err= -1.44%
+  Sp   : target=   0.80846  got=   0.80846  err= +0.00%
+  Sv   : target=     1.643  got=     1.643  err= +0.00%
+  Sz   : target=    2.4515  got=    2.4515  err= +0.00%
+  Sk   : target=   0.45681  got=   0.45305  err= -0.82%
+  Spk  : target=   0.14876  got=    0.1488  err= +0.02%
+  Svk  : target=   0.39666  got=   0.40526  err= +2.17%
+  Smr1 : target=    8.2006  got=    8.2699  err= +0.84%
+  Smr2 : target=    86.487  got=    86.093  err= -0.46%
+  Vmp  : target= 0.0076952  got= 0.0076674  err= -0.36%
+  Vmc  : target=   0.16915  got=   0.17122  err= +1.22%
+  Vvc  : target=   0.20686  got=   0.20537  err= -0.72%
+  Vvv  : target=  0.037279  got=  0.037459  err= +0.48%
+  [eval   1, t=  0.4s] cost=11.68990 max=212.7% | Sal=26.84 Str=0.0265 | Sdq=0.01942 Sdr=0.0188 | Spd=98.0 Spc=3.07 Sda=7551 Sha=10208 Sdv=163.1 Shv=202.8 | am=+0.00 af=+0.00
+  --- Phase 1: TRF least_squares (n_iaaft=3) ---
+  [eval   4, t=  1.7s] cost=11.49781 max=203.9% | Sal=26.76 Str=0.0196 | Sdq=0.01944 Sdr=0.0189 | Spd=98.9 Spc=3.11 Sda=7532 Sha=10107 Sdv=168.9 Shv=197.1 | am=+0.00 af=+0.00
+  [eval  15, t=  6.6s] cost=1.65746 max= 52.8% | Sal=19.39 Str=0.0202 | Sdq=0.02844 Sdr=0.0403 | Spd=214.7 Spc=6.58 Sda=3305 Sha=4658 Sdv=73.6 Shv=95.6 | am=+0.00 af=+0.00
+  [eval  16, t=  7.1s] cost=1.34312 max= 46.3% | Sal=21.14 Str=0.0220 | Sdq=0.02738 Sdr=0.0374 | Spd=205.0 Spc=6.52 Sda=3532 Sha=4877 Sdv=77.1 Shv=94.9 | am=+0.00 af=+0.00
+  [eval  28, t= 13.6s] cost=0.88130 max= 41.5% | Sal=26.53 Str=0.0277 | Sdq=0.02639 Sdr=0.0347 | Spd=192.1 Spc=7.56 Sda=3799 Sha=5206 Sdv=73.6 Shv=91.8 | am=+0.00 af=+0.00
+  [eval  30, t= 14.7s] cost=0.84764 max= 44.7% | Sal=26.47 Str=0.0203 | Sdq=0.02640 Sdr=0.0348 | Spd=188.8 Spc=7.51 Sda=3791 Sha=5297 Sdv=73.6 Shv=93.8 | am=+0.00 af=+0.00
+  [eval  41, t= 21.0s] cost=0.72209 max= 44.4% | Sal=26.94 Str=0.0262 | Sdq=0.02765 Sdr=0.0381 | Spd=204.8 Spc=8.45 Sda=3469 Sha=4883 Sdv=67.1 Shv=86.1 | am=+0.00 af=+0.00
+  [eval  43, t= 22.2s] cost=0.71052 max= 44.5% | Sal=26.85 Str=0.0194 | Sdq=0.02767 Sdr=0.0382 | Spd=203.6 Spc=8.20 Sda=3458 Sha=4912 Sdv=64.8 Shv=85.4 | am=+0.00 af=+0.00
+  [eval  51, t= 26.9s] cost=0.70998 max= 42.9% | Sal=26.97 Str=0.0262 | Sdq=0.02751 Sdr=0.0377 | Spd=204.6 Spc=8.30 Sda=3482 Sha=4888 Sdv=67.2 Shv=86.2 | am=+0.00 af=+0.00
+  [eval  56, t= 29.8s] cost=0.48083 max= 41.2% | Sal=30.77 Str=0.0245 | Sdq=0.02735 Sdr=0.0373 | Spd=211.0 Spc=8.29 Sda=3434 Sha=4740 Sdv=64.2 Shv=80.9 | am=+0.00 af=+0.00
+  [eval  60, t= 32.2s] cost=0.47171 max= 40.4% | Sal=31.04 Str=0.0246 | Sdq=0.02727 Sdr=0.0371 | Spd=208.9 Spc=8.38 Sda=3474 Sha=4788 Sdv=64.4 Shv=80.5 | am=+0.00 af=+0.00
+  [eval  65, t= 35.
+... [805 characters omitted] ...
+v=55.5 Shv=74.9 | am=+0.00 af=+0.00
+  [eval  82, t= 44.5s] cost=0.40062 max= 25.4% | Sal=33.70 Str=0.0229 | Sdq=0.02577 Sdr=0.0331 | Spd=199.2 Spc=7.89 Sda=3477 Sha=5020 Sdv=53.8 Shv=72.0 | am=+0.00 af=+0.00
+  [eval  89, t= 48.4s] cost=0.39333 max= 26.6% | Sal=33.72 Str=0.0229 | Sdq=0.02589 Sdr=0.0334 | Spd=202.9 Spc=7.92 Sda=3425 Sha=4927 Sdv=53.0 Shv=70.7 | am=+0.00 af=+0.00
+  [eval  95, t= 51.6s] cost=0.39110 max= 26.2% | Sal=33.51 Str=0.0238 | Sdq=0.02585 Sdr=0.0333 | Spd=202.7 Spc=7.68 Sda=3451 Sha=4933 Sdv=55.0 Shv=72.5 | am=+0.00 af=+0.00
+  [eval  98, t= 53.3s] cost=0.38883 max= 26.1% | Sal=33.54 Str=0.0238 | Sdq=0.02585 Sdr=0.0333 | Spd=202.7 Spc=7.69 Sda=3453 Sha=4933 Sdv=55.0 Shv=72.4 | am=+0.00 af=+0.00
+  --- Phase 2: TRF polish (n_iaaft=10) ---
+  [eval 110, t= 60.0s] cost=0.26197 max= 24.9% | Sal=32.91 Str=0.0231 | Sdq=0.02571 Sdr=0.0330 | Spd=223.8 Spc=7.71 Sda=3317 Sha=4468 Sdv=55.3 Shv=64.3 | am=+0.00 af=+0.00
+  [eval 116, t= 64.4s] cost=0.24800 max= 22.6% | Sal=32.76 Str=0.0230 | Sdq=0.02547 Sdr=0.0324 | Spd=216.8 Spc=7.66 Sda=3381 Sha=4613 Sdv=56.3 Shv=67.5 | am=+0.00 af=+0.00
+  [eval 117, t= 65.1s] cost=0.23943 max= 22.5% | Sal=32.91 Str=0.0231 | Sdq=0.02546 Sdr=0.0323 | Spd=215.8 Spc=7.70 Sda=3430 Sha=4634 Sdv=56.8 Shv=67.6 | am=+0.00 af=+0.00
+
+Stage 2 generated in 92.51s
+
+--- Stage 2 Verification (corr=0.2590, tilt cx=2.76e-05, cy=-9.34e-06) ---
+  Sa   : target=   0.16057  got=   0.16088  err= +0.19%
+  Sq   : target=   0.22031  got=   0.22021  err= -0.04%
+  Ssk  : target=   -1.3218  got=   -1.2783  err= +3.29%
+  Sku  : target=    6.9291  got=    6.7364  err= -2.78%
+  Sp   : target=   0.80846  got=   0.80845  err= -0.00%
+  Sv   : target=     1.643  got=     1.643  err= +0.00%
+  Sz   : target=    2.4515  got=    2.4515  err= +0.00%
+  Sk   : target=   0.45681  got=   0.45305  err= -0.82%
+  Spk  : target=   0.14876  got=    0.1488  err= +0.02%
+  Svk  : target=   0.39666  got=   0.40526  err= +2.17%
+  Smr1 : target=    8.2006  got=    8.2699  err= +0.84%
+  Smr2 : target=    86.487  got=    86.093  err= -0.46%
+  Vmp  : target= 0.0076952  got= 0.0076674  err= -0.36%
+  Vmc  : target=   0.16915  got=   0.17122  err= +1.22%
+  Vvc  : target=   0.20686  got=   0.20537  err= -0.72%
+  Vvv  : target=  0.037279  got=  0.037459  err= +0.48%
+  Sal  : target=    32.129  got=    32.794  err= +2.07%
+  Str  : target=  0.022204  got=   0.02309  err= +3.99%
+  Std  : target=        93  got=     92.75  err= -0.27%
+  Sdq  : target=  0.022984  got=  0.025563  err=+11.22%
+  Sdr  : target=  0.026402  got=  0.032604  err=+23.49%
+  Spd  : target=    235.78  got=     215.9  err= -8.43%
+  Spc  : target=    8.5883  got=    7.6814  err=-10.56%
+  S10z : target=    2.2204  got=    2.2224  err= +0.09%
+  Sda  : target=    3736.5  got=    3397.7  err= -9.07%
+  Sha  : target=    4241.2  got=    4631.7  err= +9.21%
+  Sdv  : target=    66.924  got=    56.797  err=-15.13%
+  Shv  : target=    64.862  got=     66.96  err= +3.23%
+
+Saved CSVs in 0.18s. Total runtime: 93.89s
+
+
+You have 2 test runs left.

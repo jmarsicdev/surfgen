@@ -1,0 +1,37 @@
+Run time: 123 s. Exit code 0.
+stage1.csv: written, correct size.
+stage2.csv: written, correct size.
+
+Printed output:
+Done in 123.1s (146 evals, cost=0.05101, corr=0.369, max_s1_err=0.33%, max_s2_err=15.91%)
+  Sa   : target=   0.16057  got=   0.16055  err= -0.01%
+  Sq   : target=   0.22031  got=    0.2203  err= -0.00%
+  Ssk  : target=   -1.3218  got=   -1.3198  err= +0.15%
+  Sku  : target=    6.9291  got=    6.9063  err= -0.33%
+  Sp   : target=   0.80846  got=   0.80846  err= +0.00%
+  Sv   : target=     1.643  got=     1.643  err= +0.00%
+  Sz   : target=    2.4515  got=    2.4515  err= +0.00%
+  Sk   : target=   0.45681  got=   0.45674  err= -0.02%
+  Spk  : target=   0.14876  got=    0.1487  err= -0.04%
+  Svk  : target=   0.39666  got=   0.39658  err= -0.02%
+  Smr1 : target=    8.2006  got=    8.2001  err= -0.01%
+  Smr2 : target=    86.487  got=    86.488  err= +0.00%
+  Vmp  : target= 0.0076952  got= 0.0076932  err= -0.03%
+  Vmc  : target=   0.16915  got=   0.16915  err= +0.00%
+  Vvc  : target=   0.20686  got=   0.20687  err= +0.01%
+  Vvv  : target=  0.037279  got=  0.037276  err= -0.01%
+  Sal  : target=    32.129  got=    33.073  err= +2.94%
+  Str  : target=  0.022204  got=  0.022436  err= +1.04%
+  Std  : target=        93  got=    93.068  err= +0.07%
+  Sdq  : target=  0.022984  got=  0.023407  err= +1.84%
+  Sdr  : target=  0.026402  got=  0.027378  err= +3.70%
+  Spd  : target=    235.78  got=    244.13  err= +3.54%
+  Spc  : target=    8.5883  got=    9.7827  err=+13.91%
+  S10z : target=    2.2204  got=    2.2218  err= +0.06%
+  Sda  : target=    3736.5  got=    3761.2  err= +0.66%
+  Sha  : target=    4241.2  got=    4096.2  err= -3.42%
+  Sdv  : target=    66.924  got=    70.318  err= +5.07%
+  Shv  : target=    64.862  got=    75.181  err=+15.91%
+
+
+You have no test runs left. Reply with the final program and FINAL.

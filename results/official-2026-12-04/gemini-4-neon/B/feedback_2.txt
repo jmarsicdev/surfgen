@@ -1,0 +1,56 @@
+Run time: 153 s. Exit code 0.
+stage1.csv: written, correct size.
+stage2.csv: written, correct size.
+
+Printed output:
+Stage 1 generated in 1.47s
+[Stage2] Init cost=0.6818 (t=0.9s)
+  Init: Sal=30.87(32.13) Str=0.0310(0.0222) Std=93.0(93.0) Sdq=0.02641(0.02298) Spd=212.8(235.8) Spc=10.65(8.59) Sha=4699(4241) Sda=3363(3737) Shv=120.9(64.9) Sdv=92.1(66.9)
+[Stage2] After TRF-1 (158 evals, t=134.8s): cost=0.0414
+  TRF1: Sal=30.25(32.13) Str=0.0236(0.0222) Std=92.6(93.0) Sdq=0.02442(0.02298) Spd=230.3(235.8) Spc=8.82(8.59) Sha=4342(4241) Sda=3435(3737) Shv=72.7(64.9) Sdv=64.0(66.9)
+[Stage2] After TRF-2 (173 evals, t=146.9s): cost=0.0394
+  Best x: [3.573, 7.677, 2.686, -2.418, 2.88, 2.302, 2.811, -2.953, 2.803, 2.378, -0.009, 0.0, 0.0]
+Stage 2 generated in 149.85s
+
+--- Stage 2 Verification (Stage 1 params) ---
+  Sa   : target=   0.16057  got=   0.16052  err= -0.03%
+  Sq   : target=   0.22031  got=   0.22019  err= -0.05%
+  Ssk  : target=   -1.3218  got=   -1.3154  err= +0.48%
+  Sku  : target=    6.9291  got=    6.8618  err= -0.97%
+  Sp   : target=   0.80846  got=   0.80845  err= -0.00%
+  Sv   : target=     1.643  got=     1.643  err= +0.00%
+  Sz   : target=    2.4515  got=    2.4515  err= -0.00%
+  Sk   : target=   0.45681  got=    0.4568  err= -0.00%
+  Spk  : target=   0.14876  got=   0.14851  err= -0.17%
+  Svk  : target=   0.39666  got=   0.39637  err= -0.07%
+  Smr1 : target=    8.2006  got=    8.1975  err= -0.04%
+  Smr2 : target=    86.487  got=    86.491  err= +0.00%
+  Vmp  : target= 0.0076952  got=  0.007686  err= -0.12%
+  Vmc  : target=   0.16915  got=   0.16915  err= +0.00%
+  Vvc  : target=   0.20686  got=   0.20687  err= +0.01%
+  Vvv  : target=  0.037279  got=   0.03726  err= -0.05%
+
+--- Stage 2 Verification (Stage 2 params) ---
+  Sal  : target=    32.129  got=     30.62  err= -4.70%
+  Str  : target=  0.022204  got=  0.023728  err= +6.87%
+  Std  : target=        93  got=    92.592  err= -0.44%
+  Sdq  : target=  0.022984  got=   0.02406  err= +4.68%
+  Sdr  : target=  0.026402  got=  0.028914  err= +9.52%
+  Spd  : target=    235.78  got=    222.38  err= -5.68%
+  Spc  : target=    8.5883  got=    8.6286  err= +0.47%
+  S10z : target=    2.2204  got=    2.2337  err= +0.60%
+  Sda  : target=    3736.5  got=    3525.3  err= -5.65%
+  Sha  : target=    4241.2  got=    4496.8  err= +6.02%
+  Sdv  : target=    66.924  got=    65.728  err= -1.79%
+  Shv  : target=    64.862  got=    73.213  err=+12.87%
+
+--- Diagnostics ---
+  ACF periodic: Sal=30.98 Str=0.0206 Rmax=1505.1
+  ACF biased:   Sal=30.62 Str=0.0237 Rmax=1290.4
+  Sdq fwd=0.02406 vs cen=0.02158
+  Hills/Dales interior-only: Sha_int=4477 Sda_int=3518 Shv_int=70.23 Sdv_int=64.82 (n_peaks=2025, n_pits=2583)
+  Pearson corr(stage1, stage2) = 0.3074
+Saved CSVs in 0.18s. Total runtime: 152.27s
+
+
+You have 3 test runs left.
