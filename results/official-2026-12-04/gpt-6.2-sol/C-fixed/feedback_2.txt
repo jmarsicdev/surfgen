@@ -1,0 +1,12 @@
+Run time: 64 s. Exit code 0.
+stage1.csv: written, correct size.
+stage2.csv: written, correct size.
+
+Printed output:
+Stage 2 estimates: {'sal': 32.2254171, 'str': 0.0221214, 'std': np.float64(94.4684795), 'sdq': 0.022981, 'sdr': 0.0263886, 'spd': 238.1957339, 'sha': 4198.2280012, 'spc': 8.4751749, 'shv': 69.6366127, 'sda': 3698.6013545, 'sdv': 65.9877552, 's10z': 2.2484884}
+Stage 2 objective: 0.023660999412212485
+Height-map correlation: 0.3678312877717955
+Stage 1 heights: {'Sa': 0.16057193080609414, 'Sq': 0.22030634150111625, 'Sp': 0.8084620207012002, 'Sv': 1.6430135396023213}
+
+
+You have 3 test runs left.

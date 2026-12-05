@@ -1,0 +1,33 @@
+Your final program was run and stops with an error. This is its output on the example, as a test run would have returned it. You may revise the program.
+
+Run time: 1 s. Exit code 1.
+stage1.csv: written, correct size.
+stage2.csv: not written.
+
+Printed output:
+(nothing)
+
+Error output:
+Traceback (most recent call last):
+  File "/tmp/work/program.py", line 819, in <module>
+    main()
+  File "/tmp/work/program.py", line 812, in main
+    z2 = field.second(z1, start + 563.)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/work/program.py", line 732, in second
+    self.score(x, True)
+  File "/tmp/work/program.py", line 548, in score
+    sal, lon, lay, sac, lac = self.spatial(z)
+                              ^^^^^^^^^^^^^^^
+  File "/tmp/work/program.py", line 527, in spatial
+    l_ac = float(samples(min(self.long, float(limits(direction))), direction))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/work/program.py", line 478, in samples
+    ac = ndimage.map_coordinates(a, np.array(np.broadcast_arrays(cy, cx)),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jmarsic/Projects/synthetic-surface/.venv/lib/python3.12/site-packages/scipy/ndimage/_interpolation.py", line 454, in map_coordinates
+    raise RuntimeError('input and output rank must be > 0')
+RuntimeError: input and output rank must be > 0
+
+
+You have 4 test runs left.

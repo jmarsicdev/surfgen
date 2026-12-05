@@ -1,0 +1,13 @@
+Run time: 71 s. Exit code 0.
+stage1.csv: written, correct size.
+stage2.csv: written, correct size.
+
+Printed output:
+Stage 2 estimates: {'sal': 32.144658, 'str': 0.0221984, 'std': 93.1744133, 'sdq': 0.0229937, 'sdr': 0.0264209, 'spd': 235.0110054, 'sha': 4255.119876, 'spc': 8.5851488, 'shv': 64.5956034, 'sda': 3731.9493995, 'sdv': 67.1536955, 's10z': 2.2317785, 'correlation': 0.6330816}
+Stage 2 objective: 0.002490517015614898
+Stage 2 coefficients: [ 1.33627812  6.29593036  0.03584129  1.66130806 -1.07479808  0.37443421
+ -1.19309008  0.12587462 -0.543531    0.59059997]
+Stage 1 heights: {'Sa': 0.16057193080609414, 'Sq': 0.22030634150111628, 'Sp': 0.8084620207012002, 'Sv': 1.6430135396023213}
+
+
+You have 2 test runs left.
