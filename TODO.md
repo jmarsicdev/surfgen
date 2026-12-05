@@ -2,39 +2,30 @@
 
 Open items from the 2026-11-12 pilot. Background and numbers are in `results/README.md`.
 
-## Before the official runs (as of 2026-12-01)
+## Status after the official runs (2026-12-05)
 
-The design is now code generation: each model writes one program, we run every surface through it.
-The harness has API clients for Claude, GPT and Gemini. Items below this section that describe the
-text-grid design are historical.
+The official baseline is done: Claude Opus 5.5, GPT-6.2 Sol and Gemini 4 Neon at high effort, Code A, B, C each
+(plus a Gemini retry, C2), seven high-priority surfaces, three runs each. Results and a findings summary are in
+`results/official-2026-12-04/README.md`. Items below this section that describe the text-grid design are historical.
 
-Waiting on the user:
+For the report:
 
-- [ ] **Updated dataset** and the list of surfaces to use (the seventh high-priority sample;
-      Sample_26 is still identical to Sample_13).
-- [ ] **Models:** exact model names for Claude, GPT and Gemini.
-- [ ] **Effort setting** for each model, in that provider's vocabulary.
-- [ ] **API keys** in `.env` (see `.env.example`).
-- [ ] **Reference parameter values** from Mx or MountainsMap for two or three scans, to validate
-      `params.py`. Nothing in it has been checked; the feature family is the likeliest to disagree.
+- [ ] Decide whether Gemini's third program is C (session ended by Google's `RECITATION` stop after one test) or
+      C2 (a fresh attempt). Both are reported.
+- [ ] Decide how to present GPT-6.2 Sol's Code C, which fails at stage 2 on every surface.
+- [ ] Report Sample_23 separately; it is the example surface in the prompt and scores highest for every model.
+- [ ] Review the figures. Visual likeness has not been assessed; only parameter error and PSD difference are scored.
+- [ ] Confirm the GPT and Gemini costs against the provider dashboards; the page uses third-party price lists.
 
-Agreed:
+Still open:
 
-- Three programs per model (Code A, B, C), each in a fresh conversation; three runs per surface.
-- The prompt is finalised after the harness, before any official run.
-
-To do before running:
-
-- [ ] Finalise the prompt wording, including the one-line parameter definitions (Std reference
-      axis, Spd pruning) and the 10-minute limit.
-- [ ] Decide whether Sample_23 stays as both the example and a scored surface.
-- [ ] One trial program per model through the API. The three API clients have only been tested as
-      far as the key check; the first real call is the test.
-- [ ] Run `codegen isolation` on every official program.
-- [ ] Run surfaces one at a time. Programs that stop by the clock (Code C) get less done when
-      several run at once.
+- [ ] **Swap in validated parameter code** and re-score. Programs and height maps are saved, so re-scoring needs
+      no model calls. The example values in the prompt would change, which is worth a sentence in the report.
+- [ ] Sample_26 is identical to Sample_13 (that scan had no form to remove).
 - [ ] Add a non-model baseline (spectral synthesis) through the same scoring.
-- [ ] Prices for GPT and Gemini are not in the harness; token counts are recorded.
+- [ ] The feedback round: show each model the original image and where its output went wrong, let it revise its
+      program and suggest additional metrics.
+- [ ] Height maps are local only (`runs/`, several GB). Decide whether any need to be archived elsewhere.
 
 ## Design changes on 2026-11-17
 
