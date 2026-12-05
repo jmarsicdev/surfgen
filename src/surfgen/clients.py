@@ -117,9 +117,15 @@ class OpenAIAPI:
         self.model, self.effort, self.system = model, effort, system
         self._client = openai.OpenAI(api_key=api_key("openai"), timeout=3600)
         self._previous = None
+        self._seed = []
+
+    def seed(self, user: str, assistant: str):
+        """Replay an earlier exchange as the start of this conversation."""
+        self._seed = [{"role": "user", "content": user}, {"role": "assistant", "content": assistant}]
 
     def send(self, user: str) -> dict:
-        kwargs = dict(model=self.model, instructions=self.system, input=user, max_output_tokens=MAX_OUTPUT_TOKENS)
+        first = self._seed + [{"role": "user", "content": user}] if self._seed and not self._previous else user
+        kwargs = dict(model=self.model, instructions=self.system, input=first, max_output_tokens=MAX_OUTPUT_TOKENS)
         if self.effort:
             kwargs["reasoning"] = {"effort": self.effort}
         if self._previous:

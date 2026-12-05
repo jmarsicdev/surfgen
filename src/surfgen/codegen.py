@@ -173,6 +173,99 @@ def declared_final(text: str) -> bool:
     return bool(lines) and lines[-1].strip("*`_ ") == "FINAL"
 
 
+def _session(conv, message, run_dir: Path, record: dict, inp: dict, first_turn: int = 1, tests_used: int = 0,
+             program: Path | None = None):
+    """Send `message`, then run the test-and-revise loop until the model declares FINAL or runs out of tests."""
+    try:
+        for turn in range(first_turn, first_turn + (MAX_TEST_RUNS - tests_used) + 1):
+            r = conv.send(message)
+            text = r.pop("text")
+            (run_dir / f"reply_{turn}.md").write_text(text)
+            code = extract_program(text)
+            if code:
+                program = run_dir / f"program_{turn}.py"
+                program.write_text(code)
+            final = declared_final(text)
+            t = {"turn": turn, **r, "has_program": bool(code), "said_final": final}
+            record["turns"].append(t)
+            print(f"turn {turn}: output {t['output']} tokens (thinking {t['thinking']}), stop {t['stop_reason']}, "
+                  f"program {'yes' if code else 'NO'}, final {final}")
+            if r["refused"]:  # recorded, not retried and not routed to another model
+                record["refused"] = True
+                break
+            if final and code:
+                record["final"] = True
+                break
+            left = MAX_TEST_RUNS - tests_used - (turn - first_turn + 1)
+            if left < 0:
+                break
+            if not code:
+                message = "No python code block was found in your reply. Reply with the complete program in one python code block."
+            else:
+                res = run_program(program, inp, run_dir / f"test_{turn}", TIME_LIMIT_MIN * 60)
+                message = test_feedback(res, inp)
+                t["test"] = {k: res[k] for k in ("exit_code", "timed_out", "seconds")}
+                message += (f"\n\nYou have {left} test run{'s' if left != 1 else ''} left." if left else
+                            "\n\nYou have no test runs left. Reply with the final program and FINAL.")
+            (run_dir / f"feedback_{turn}.txt").write_text(message)
+            (run_dir / "record.json").write_text(json.dumps(record, indent=2))
+    finally:
+        conv.close()
+    if program:
+        shutil.copy(program, run_dir / "program_final.py")
+    n_in = sum(t["input"] for t in record["turns"])
+    n_out = sum(t["output"] for t in record["turns"])
+    record["tokens"] = {"input": n_in, "output": n_out}
+    record["served_models"] = sorted({t["served_model"] for t in record["turns"] if t.get("served_model")})
+    if record["model"] in PRICES:
+        pin, pout = PRICES[record["model"]]
+        record["cost_usd_standard"] = (n_in * pin + n_out * pout) / 1e6
+    (run_dir / "record.json").write_text(json.dumps(record, indent=2))
+    print(f"run dir: {run_dir}")
+    print(f"turns {len(record['turns'])}, final declared: {record['final']}, refused: {record['refused']}, tokens in {n_in} out {n_out}"
+          + (f", API cost ${record['cost_usd_standard']:.2f} standard" if "cost_usd_standard" in record else ""))
+
+
+REPAIR_NOTE = ("Your final program was run and stops with an error. This is its output on the example, as a test run "
+               "would have returned it. You may revise the program.")
+
+
+def repair(a):
+    """Give a model the test output of the program it submitted as final, and let it revise.
+
+    Outside the baseline protocol: used when a program submitted without testing fails. The original
+    conversation is replayed (prompt, then the model's own reply), followed by the output of its program
+    on the example and the usual count of remaining test runs. The original run is left untouched.
+    """
+    src = Path(a.run_dir)
+    rec0 = json.loads((src / "record.json").read_text())
+    ref, _, p = target(EXAMPLE_SAMPLE)
+    inp = surface_input(ref, p)
+    user = example_prompt(ref, p)
+    replies = sorted(src.glob("reply_*.md"))
+    if len(replies) != 1:
+        raise SystemExit("repair expects a run with exactly one reply (a program submitted as final without testing)")
+    reply = replies[0].read_text()
+    run_dir = src.with_name(src.name + "-fixed")
+    run_dir.mkdir()
+    shutil.copy(src / "prompt.txt", run_dir / "prompt.txt")
+    shutil.copy(replies[0], run_dir / "reply_1.md")
+    shutil.copy(src / "program_final.py", run_dir / "program_1.py")
+    res = run_program(run_dir / "program_1.py", inp, run_dir / "test_1", TIME_LIMIT_MIN * 60)
+    left = MAX_TEST_RUNS - 1
+    message = f"{REPAIR_NOTE}\n\n{test_feedback(res, inp)}\n\nYou have {left} test runs left."
+    (run_dir / "feedback_1.txt").write_text(message)
+    client = a.client
+    conv = clients.open_conversation(client, rec0["model"], rec0["effort"], SYSTEM_PROMPT)
+    conv.seed(user, reply)  # replay the original exchange
+    record = {"model": rec0["model"], "effort": rec0["effort"], "client": conv.label, "tag": rec0.get("tag", "?") + "-fixed",
+              "repair_of": src.name, "repair_note": REPAIR_NOTE, "example_sample": EXAMPLE_SAMPLE,
+              "time_limit_min": TIME_LIMIT_MIN, "max_test_runs": MAX_TEST_RUNS, "environment": environment(),
+              "turns": [dict(rec0["turns"][0], test={k: res[k] for k in ("exit_code", "timed_out", "seconds")})],
+              "final": False, "refused": False}
+    _session(conv, message, run_dir, record, inp, first_turn=2, tests_used=1, program=run_dir / "program_1.py")
+
+
 def environment() -> dict:
     """What the programs ran on, for reproducibility."""
     import platform
@@ -199,55 +292,7 @@ def write(a):
     record = {"model": a.model, "effort": a.effort, "client": conv.label, "tag": a.tag,
               "example_sample": EXAMPLE_SAMPLE, "time_limit_min": TIME_LIMIT_MIN, "max_test_runs": MAX_TEST_RUNS,
               "environment": environment(), "turns": [], "final": False, "refused": False}
-    message, program = user, None
-    try:
-        for turn in range(1, MAX_TEST_RUNS + 2):
-            r = conv.send(message)
-            text = r.pop("text")
-            (run_dir / f"reply_{turn}.md").write_text(text)
-            code = extract_program(text)
-            if code:
-                program = run_dir / f"program_{turn}.py"
-                program.write_text(code)
-            final = declared_final(text)
-            t = {"turn": turn, **r, "has_program": bool(code), "said_final": final}
-            record["turns"].append(t)
-            print(f"turn {turn}: output {t['output']} tokens (thinking {t['thinking']}), stop {t['stop_reason']}, "
-                  f"program {'yes' if code else 'NO'}, final {final}")
-            if r["refused"]:  # recorded, not retried and not routed to another model
-                record["refused"] = True
-                break
-            if final and code:
-                record["final"] = True
-                break
-            if turn > MAX_TEST_RUNS:
-                break
-            if not code:
-                message = "No python code block was found in your reply. Reply with the complete program in one python code block."
-            else:
-                res = run_program(program, inp, run_dir / f"test_{turn}", TIME_LIMIT_MIN * 60)
-                message = test_feedback(res, inp)
-                t["test"] = {k: res[k] for k in ("exit_code", "timed_out", "seconds")}
-                left = MAX_TEST_RUNS - turn
-                message += (f"\n\nYou have {left} test run{'s' if left != 1 else ''} left." if left else
-                            "\n\nYou have no test runs left. Reply with the final program and FINAL.")
-            (run_dir / f"feedback_{turn}.txt").write_text(message)
-            (run_dir / "record.json").write_text(json.dumps(record, indent=2))
-    finally:
-        conv.close()
-    if program:
-        shutil.copy(program, run_dir / "program_final.py")
-    n_in = sum(t["input"] for t in record["turns"])
-    n_out = sum(t["output"] for t in record["turns"])
-    record["tokens"] = {"input": n_in, "output": n_out}
-    record["served_models"] = sorted({t["served_model"] for t in record["turns"] if t.get("served_model")})
-    if a.model in PRICES:
-        pin, pout = PRICES[a.model]
-        record["cost_usd_standard"] = (n_in * pin + n_out * pout) / 1e6
-    (run_dir / "record.json").write_text(json.dumps(record, indent=2))
-    print(f"run dir: {run_dir}")
-    print(f"turns {len(record['turns'])}, final declared: {record['final']}, refused: {record['refused']}, tokens in {n_in} out {n_out}"
-          + (f", API cost ${record['cost_usd_standard']:.2f} standard" if "cost_usd_standard" in record else ""))
+    _session(conv, user, run_dir, record, inp)
 
 
 # ---------------------------------------------------------------- stage 1 isolation check
@@ -422,6 +467,10 @@ def main():
     r.add_argument("--repeats", type=int, default=3)
     r.add_argument("--jobs", type=int, default=1, help="surfaces to run at once")
     r.set_defaults(func=apply)
+    f = sub.add_parser("repair", help="show a model the output of its untested final program and let it revise")
+    f.add_argument("run_dir")
+    f.add_argument("--client", default="openai", choices=["openai"])
+    f.set_defaults(func=repair)
     c = sub.add_parser("isolation", help="check that a program's stage 1 ignores the stage 2 parameters")
     c.add_argument("run_dir")
     c.add_argument("--repeats", type=int, default=3)

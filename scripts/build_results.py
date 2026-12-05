@@ -147,19 +147,26 @@ def main():
                 v = np.median(vals)
                 cells.append(f"{v * 90:.0f}°" if n == "Std" else f"{100 * v:.0f}%")
             L.append(f"| {n} | " + " | ".join(cells) + " |")
-        L += ["", "## By model", "", "Mean over that model's programs.", "",
-              "| Model | Programs | Stage 2 mean | Lowest and highest program mean | Total cost |", "| --- | --- | --- | --- | --- |"]
+        L += ["", "## By model", "",
+              "Mean over the model's three programs, Code A, B and C. Extra programs are listed but not counted: "
+              "C2 is a second attempt made after the provider cut Code C's session short, and C-fixed is Code C after "
+              "the model was shown its own error output and allowed to revise.", "",
+              "| Model | Counted programs | Stage 2 mean | Lowest and highest program mean | Extra programs (stage 2 mean) | Total cost |",
+              "| --- | --- | --- | --- | --- | --- |"]
         for m, name in NAMES.items():
             ps = [p for p in done if p["model"] == m]
             if not ps:
                 continue
             per = {p["tag"]: [e["within10"] for e in p["summary"] if e["stage"] == 2 and e["valid"]] for p in ps}
-            means = [np.mean(v) for v in per.values() if v]
-            failed = [t for t, v in per.items() if not v]
+            counted = {t: v for t, v in per.items() if t in ("A", "B", "C")}
+            extra = {t: v for t, v in per.items() if t not in counted}
+            means = [np.mean(v) for v in counted.values() if v]
+            failed = [t for t, v in counted.items() if not v]
             total = sum(cost(p) for p in progs if p["model"] == m)
-            label = ", ".join(per) + (f" ({', '.join(failed)} failed at stage 2, left out of the mean)" if failed else "")
-            L.append(f"| {name} | {label} | {np.mean(means):.1f} | {min(means):.1f}–{max(means):.1f} | ${total:.2f} |" if means else
-                     f"| {name} | {label} | failed | – | ${total:.2f} |")
+            label = ", ".join(counted) + (f" ({', '.join(failed)} failed at stage 2, left out of the mean)" if failed else "")
+            extras = ", ".join(f"{t}: {np.mean(v):.1f}" if v else f"{t}: failed" for t, v in extra.items()) or "–"
+            L.append(f"| {name} | {label} | {np.mean(means):.1f} | {min(means):.1f}–{max(means):.1f} | {extras} | ${total:.2f} |" if means else
+                     f"| {name} | {label} | failed | – | {extras} | ${total:.2f} |")
         L += ["", "## Figures", "", "Measured scan, stage 1, stage 2 and radially averaged PSD, run 1.", "",
               "| Surface | " + " | ".join(f"{NAMES[p['model']].split()[0]} {p['tag']}" for p in done) + " |",
               "| --- | " + " | ".join("---" for _ in done) + " |"]
