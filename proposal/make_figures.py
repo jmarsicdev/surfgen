@@ -98,7 +98,7 @@ def figure2():
     fs = 6.7
     ys = (3.95, 2.7, 1.45)
     ins = ("ISO 25178-2 parameter vector\n(five families, any subset)", "Process description\n\"ground 316 stainless steel\"",
-           "Image of the part\n(intensity image or\nneighbouring patch)")
+           "Image of the part\n(intensity image or\nneighboring patch)")
     encs = (("Parameter encoder\nfamily tokens + mask", trained, edge_t), ("Text encoder\n(frozen)", frozen, edge_f),
             ("Vision encoder (frozen)\n+ trained adapter", frozen, edge_f))
     for y, t, (e, fc, ec) in zip(ys, ins, encs):
