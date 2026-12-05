@@ -10,6 +10,36 @@ Earlier pilots: three Opus 5.5 programs compared in [`results/codegen-opus-5-5-a
 code-generation baseline is in [`results/codegen-opus-5-5/`](results/codegen-opus-5-5/README.md);
 the earlier text-grid pilots are in [`results/README.md`](results/README.md).
 
+## Results at a glance
+
+Programs written by the three models match about 22 of 28 parameters within 10%. They reproduce surfaces that are
+directional random texture, and miss surfaces defined by discrete or periodic features.
+
+| Model | Code A | Code B | Code C | Mean of 28 |
+| --- | --- | --- | --- | --- |
+| Claude Opus 5.5 | 23.2 | 20.9 | 23.8 | 22.6 |
+| GPT-6.2 Sol | 22.0 | 21.7 | failed (23.7 after repair) | 21.8 |
+| Gemini 4 Neon | 21.6 | 21.8 | 20.5 | 21.3 |
+
+Share of cases in which each parameter is matched:
+
+![Match rate per parameter](proposal/figures/fig3_parameter_match.png)
+
+Ground steel, the example surface, is reproduced convincingly at stage 2:
+
+![Ground surface, stage 2](results/official-2026-12-04/montages/Sample_23_stage2.jpg)
+
+Laser powder bed fusion: the tracks are reproduced, the spatter is not.
+
+![LPBF surface, stage 2](results/official-2026-12-04/montages/Sample_25_stage2.jpg)
+
+Projection-printed polymer: the pixel grid is absent from every output.
+
+![DLP surface, stage 2](results/official-2026-12-04/montages/Sample_19_stage2.jpg)
+
+All seven surfaces, both stages, and the full tables are in
+[`results/official-2026-12-04/`](results/official-2026-12-04/README.md).
+
 ## Current design (2026-11-24): code generation
 
 Each model writes one program, once, that generates a height map from ISO 25178-2 parameters. Every

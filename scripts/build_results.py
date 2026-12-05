@@ -167,7 +167,16 @@ def main():
             extras = ", ".join(f"{t}: {np.mean(v):.1f}" if v else f"{t}: failed" for t, v in extra.items()) or "–"
             L.append(f"| {name} | {label} | {np.mean(means):.1f} | {min(means):.1f}–{max(means):.1f} | {extras} | ${total:.2f} |" if means else
                      f"| {name} | {label} | failed | – | {extras} | ${total:.2f} |")
-        L += ["", "## Figures", "", "Measured scan, stage 1, stage 2 and radially averaged PSD, run 1.", "",
+        if (out / "montages").is_dir():
+            L += ["", "## Surfaces side by side", "",
+                  "The measured scan beside run 1 of every program, on one colour scale per sheet, with all spectra "
+                  "overlaid. Built by `scripts/build_montages.py`.", ""]
+            for s in samples:
+                for stage in (2, 1):
+                    f = out / "montages" / f"{s}_stage{stage}.jpg"
+                    if f.exists():
+                        L += [f"### {s}, {SURFACES[s]}: stage {stage}", "", f"![{s} stage {stage}](montages/{f.name})", ""]
+        L += ["", "## Figures by program", "", "Measured scan, stage 1, stage 2 and radially averaged PSD, run 1.", "",
               "| Surface | " + " | ".join(f"{NAMES[p['model']].split()[0]} {p['tag']}" for p in done) + " |",
               "| --- | " + " | ".join("---" for _ in done) + " |"]
         for s in samples:
