@@ -174,7 +174,7 @@ def main():
                   "percentile of the measured scan's absolute height; values beyond it are drawn at the end colours, "
                   "so each panel's title also gives its full height range. Built by `scripts/build_montages.py`.", ""]
             for s in samples:
-                for stage in (2, 1):
+                for stage in (1, 2):
                     f = out / "montages" / f"{s}_stage{stage}.jpg"
                     if f.exists():
                         L += [f"### {s}, {SURFACES[s]}: stage {stage}", "", f"![{s} stage {stage}](montages/{f.name})", ""]

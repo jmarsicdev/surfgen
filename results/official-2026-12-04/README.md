@@ -141,29 +141,21 @@ Mean over the model's three programs, Code A, B and C. Extra programs are listed
 
 The measured scan beside run 1 of every program, with all spectra overlaid. Heights are in µm after least-squares plane removal. Every panel of a sheet uses the same colour scale, set to the 99.5th percentile of the measured scan's absolute height; values beyond it are drawn at the end colours, so each panel's title also gives its full height range. Built by `scripts/build_montages.py`.
 
-### Sample_23, ground 316 SS (example): stage 2
-
-![Sample_23 stage 2](montages/Sample_23_stage2.jpg)
-
 ### Sample_23, ground 316 SS (example): stage 1
 
 ![Sample_23 stage 1](montages/Sample_23_stage1.jpg)
 
-### Sample_22, cold rolled 316 SS: stage 2
+### Sample_23, ground 316 SS (example): stage 2
 
-![Sample_22 stage 2](montages/Sample_22_stage2.jpg)
+![Sample_23 stage 2](montages/Sample_23_stage2.jpg)
 
 ### Sample_22, cold rolled 316 SS: stage 1
 
 ![Sample_22 stage 1](montages/Sample_22_stage1.jpg)
 
-### Sample_25, LPBF Inconel 625: stage 2
+### Sample_22, cold rolled 316 SS: stage 2
 
-![Sample_25 stage 2](montages/Sample_25_stage2.jpg)
-
-The same surfaces with the colour scale covering the measured scan's full height range. Fine texture is fainter, but the height of the tallest features can be read.
-
-![Sample_25 stage 2, full range](montages/Sample_25_stage2_fullrange.jpg)
+![Sample_22 stage 2](montages/Sample_22_stage2.jpg)
 
 ### Sample_25, LPBF Inconel 625: stage 1
 
@@ -173,37 +165,45 @@ The same surfaces with the colour scale covering the measured scan's full height
 
 ![Sample_25 stage 1, full range](montages/Sample_25_stage1_fullrange.jpg)
 
-### Sample_15, SLA alumina: stage 2
+### Sample_25, LPBF Inconel 625: stage 2
 
-![Sample_15 stage 2](montages/Sample_15_stage2.jpg)
+![Sample_25 stage 2](montages/Sample_25_stage2.jpg)
+
+The same surfaces with the colour scale covering the measured scan's full height range. Fine texture is fainter, but the height of the tallest features can be read.
+
+![Sample_25 stage 2, full range](montages/Sample_25_stage2_fullrange.jpg)
 
 ### Sample_15, SLA alumina: stage 1
 
 ![Sample_15 stage 1](montages/Sample_15_stage1.jpg)
 
-### Sample_19, DLP polymer: stage 2
+### Sample_15, SLA alumina: stage 2
 
-![Sample_19 stage 2](montages/Sample_19_stage2.jpg)
+![Sample_15 stage 2](montages/Sample_15_stage2.jpg)
 
 ### Sample_19, DLP polymer: stage 1
 
 ![Sample_19 stage 1](montages/Sample_19_stage1.jpg)
 
-### Sample_26, SLA polymer: stage 2
+### Sample_19, DLP polymer: stage 2
 
-![Sample_26 stage 2](montages/Sample_26_stage2.jpg)
+![Sample_19 stage 2](montages/Sample_19_stage2.jpg)
 
 ### Sample_26, SLA polymer: stage 1
 
 ![Sample_26 stage 1](montages/Sample_26_stage1.jpg)
 
-### Sample26b, back of iPhone: stage 2
+### Sample_26, SLA polymer: stage 2
 
-![Sample26b stage 2](montages/Sample26b_stage2.jpg)
+![Sample_26 stage 2](montages/Sample_26_stage2.jpg)
 
 ### Sample26b, back of iPhone: stage 1
 
 ![Sample26b stage 1](montages/Sample26b_stage1.jpg)
+
+### Sample26b, back of iPhone: stage 2
+
+![Sample26b stage 2](montages/Sample26b_stage2.jpg)
 
 
 ## Figures by program
