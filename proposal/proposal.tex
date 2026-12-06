@@ -29,7 +29,7 @@
 \newcommand{\um}{\,\textmu m}
 \newcommand{\head}[1]{\textbf{#1}}
 
-\title{\vspace{-1.5cm}\Large\bfseries Metrology-Conditioned Diffusion: Adapting a Pretrained Diffusion Model to Generate Engineering Surfaces from ISO~25178-2 Parameters\vspace{-0.3cm}}
+\title{\vspace{-1.5cm}\Large\bfseries Metrology-Conditioned Diffusion: Adapting a Pretrained Diffusion Model to Generate Engineering Surfaces from Texture Parameters\vspace{-0.3cm}}
 \author{AUTHOR NAME \\ \small Course, Institution}
 \date{\small December 2026\vspace{-0.4cm}}
 
@@ -38,226 +38,48 @@
 
 \section{Introduction}
 
-\head{Problem.} Engineering surfaces are specified by numbers. A drawing does not show what a ground or 3D-printed surface should look like; it lists areal texture parameters from ISO~25178-2, such as the mean roughness $S_a$ or the texture aspect ratio $S_{tr}$. The inverse task, generating a realistic height map that satisfies a given list of parameters, has no unique answer: 28 numbers constrain a surface of a million height values only weakly. Yet a solution is valuable. Measured topography is slow and expensive to collect, and synthetic surfaces that meet a specification are needed to train inspection models, to run contact, sealing and optical simulations before a part exists, and to test how well the parameters describe a surface in the first place.
+\textbf{Problem.} An engineering drawing specifies a surface with numbers. It does not show what a ground or 3D-printed surface should look like, and instead lists areal texture parameters from ISO 25178-2 \cite{iso25178}, such as mean roughness Sa or texture aspect ratio Str. Going the other way, from the list of numbers to a realistic surface, is hard because the numbers leave most of the surface undecided. A scan has about a million height values and the standard represents them with 28 numbers, so many different surfaces fit the same list. Being able to work in reverse would be useful in three ways: generating training data for inspection models, simulating how a surface will perform before the part is made, and testing how well the parameters describe a surface in the first place.
 
-\head{Bottleneck.} Existing generators produce statistically plausible texture, not manufactured surfaces. Classical methods shape random noise to match a spectrum and a height distribution. In a preliminary study for this proposal (Section~\ref{sec:prelim}), three frontier language models were asked to write such generators themselves. Their programs matched 21 to 23 of 28 parameters within 10\% on seven measured surfaces, but none reproduced the features that identify a process: the spatter particles on a laser-fused metal surface, or the pixel grid on a projection-printed polymer. These features are discrete, spatially organised and learned from examples, which is what generative image models are good at. The obstacle to training one is data: a metrology laboratory has tens of scans, not millions.
+\textbf{Bottleneck.} Existing generators produce texture that is statistically plausible but does not look like a manufactured surface. In a preliminary study (Section 2), programs written by three frontier language models matched 21 to 23 of 28 parameters within 10\% on seven measured surfaces. None reproduced the features that identify a process, such as spatter on laser-fused metal or the pixel grid on a projection-printed polymer. Such features must be learned from examples, which is the strength of generative image models. The obstacle is data, since a metrology laboratory has only tens of scans to train on.
 
-\head{Proposed approach.} We propose to borrow the image prior of a pretrained diffusion foundation model and steer it with domain knowledge. A latent diffusion backbone is adapted with low-rank adapters (LoRA) on patches from a small set of measured scans. It is conditioned on three inputs, in the way robot diffusion policies combine a state vector with camera frames: the ISO parameter vector, a text description of the manufacturing process, and an optional image. At sampling time, differentiable implementations of the ISO~25178-2 calculations measure the partially denoised surface and push it toward the target values.
+\textbf{Proposed approach.} We propose to borrow the image prior of a pretrained diffusion foundation model and steer it with domain knowledge. A latent diffusion backbone is adapted with low-rank adapters (LoRA) on crops from 14 measured scans. It is conditioned on the ISO parameter vector, a text description of the process and an optional image, in the same way robot diffusion policies combine a state vector with camera frames. At sampling time, differentiable implementations of the ISO calculations measure the partially denoised surface and push it toward the targets.
 
-\head{Hypotheses.}
+\textbf{Hypotheses.}
+
 \begin{itemize}
-\item \head{H1, specification match.} The adapted model matches the specified parameters at least as well as language-model-written programs (about 22 of 28 within 10\%).
-\item \head{H2, structure.} It reproduces process-specific features that those programs cannot, measured by spectral distance, feature statistics and blind expert rating.
-\item \head{H3, modalities.} Each conditioning input contributes separately, and the gain from adding an image to the parameters measures what the standard fails to encode.
-\item \head{H4, conditioning and guidance.} Learned conditioning combined with metric guidance outperforms either mechanism alone.
-\item \head{H5, transfer.} Knowledge learned from natural images transfers to height maps: the LoRA-adapted pretrained model outperforms the same architecture trained from scratch, and the advantage grows as training data shrinks.
+\item \textbf{H1, specification match.} The adapted model matches the specified parameters at least as well as the language-model programs (about 22 of 28).
+\item \textbf{H2, structure.} It reproduces process-specific features those programs cannot.
+\item \textbf{H3, modalities.} Each conditioning input contributes separately, and the gain from adding an image shows how much the standard fails to encode.
+\item \textbf{H4, mechanisms.} Learned conditioning plus metric guidance beats either alone.
+\item \textbf{H5, transfer.} Pretraining on natural images helps, meaning the adapted model beats the same architecture trained from scratch, most clearly when data is scarce.
 \end{itemize}
-H5 is an open question, not an assumption. Height maps are single-channel, high-precision measurements that look nothing like photographs, and Section~\ref{sec:eval} includes a direct test of whether pretraining helps.
+
+We do not know whether H5 will hold. Height maps look nothing like the photographs these models are trained on, so Section 3.6 includes a direct test of whether the pretraining helps.
 
 \section{Literature review}
 
-\head{Surface synthesis in metrology and tribology.} The standard approach generates Gaussian noise and filters it to a target autocorrelation or power spectrum \cite{hu1992,wu2000}. Later methods add a target height distribution, so that skewness and kurtosis can be set independently of the spectrum \cite{perezrafols2019}. These generators are fast and exact for the statistics they target, but every surface they produce is a stationary random field. They have no mechanism for discrete features, and the parameters they can target are limited to those with a closed-form link to the spectrum or the height histogram. Learned generators exist but are mostly unconditional: a progressively grown GAN has been trained to synthesise and categorise measured surface texture \cite{eastwood2022}, with no means of requesting specific parameter values.
+\textbf{Surface synthesis.} The standard approach filters Gaussian noise to a target autocorrelation or power spectrum \cite{hu1992,wu2000}. Later methods also impose a height distribution, so skewness and kurtosis can be set independently \cite{perezrafols2019}. These generators are exact for the statistics they target, but they produce stationary random fields with no discrete features, and they cover only parameters with a closed-form link to the spectrum or histogram. Learned generators exist, such as a progressively grown GAN for measured surface texture \cite{eastwood2022}, which can sort its outputs into surface categories but cannot be asked for specific parameter values.
 
-\head{Diffusion foundation models.} Denoising diffusion models \cite{ho2020} learn to reverse a gradual noising process. Latent diffusion \cite{rombach2022} moves this process into the compressed space of a pretrained autoencoder and, trained on billions of image and text pairs, yields general-purpose backbones such as Stable Diffusion. Three properties of these models matter here. First, they accept conditioning through several routes: cross-attention over text tokens, classifier-free guidance \cite{ho2022cfg}, feature-wise modulation of intermediate activations \cite{perez2018film}, and adapters that add image prompts \cite{ye2023ipadapter} or spatial control \cite{zhang2023controlnet} to a frozen model. Second, they can be adapted cheaply. LoRA \cite{hu2022lora} trains low-rank updates to attention weights and leaves the backbone frozen, which suits datasets of a few thousand examples. Third, their prior transfers beyond photographs. Marigold \cite{ke2024marigold} fine-tuned Stable Diffusion on synthetic data alone and obtained state-of-the-art depth maps, a single-channel geometric output close in kind to a height map.
+\textbf{Diffusion foundation models.} Diffusion models \cite{ho2020} learn to reverse a gradual noising process. Latent diffusion \cite{rombach2022} runs this in the compressed space of a pretrained autoencoder and, trained on billions of images, yields general-purpose backbones such as Stable Diffusion. Three properties matter for this proposal. First, they accept conditioning by several routes, including text cross-attention, classifier-free guidance \cite{ho2022cfg}, feature-wise modulation \cite{perez2018film}, and adapters for image prompts \cite{ye2023ipadapter} or spatial control \cite{zhang2023controlnet}. Second, they are cheap to adapt, because LoRA \cite{hu2022lora} trains low-rank updates and leaves the backbone frozen. Third, their prior transfers beyond photographs. Marigold \cite{ke2024marigold} fine-tuned Stable Diffusion on synthetic data alone to produce state-of-the-art depth maps, a single-channel geometric output which is relatively close to a height map.
 
-\head{Multimodal conditioning in robotics.} Diffusion Policy \cite{chi2023} generates robot actions by denoising, conditioned jointly on a low-dimensional state vector and on camera images passed through a vision encoder. The state enters every layer through feature-wise modulation. Our problem has the same structure: a short numeric vector that must be respected precisely, and an image that carries context the vector cannot.
+\textbf{Multimodal conditioning in robotics.} Diffusion Policy \cite{chi2023} generates robot actions by denoising, conditioned jointly on a low-dimensional state vector and on camera images. Our problem has the same structure. There is a short numeric vector that must be represented precisely, and an image that carries context the vector cannot.
 
-\head{Guidance for inverse problems.} When a differentiable measurement of the output is available, an unconditional diffusion model can be steered at sampling time. Diffusion posterior sampling \cite{chung2023dps} and universal guidance \cite{bansal2023} estimate the clean sample at each step, apply the measurement, and follow the gradient of the mismatch. No retraining is needed, but the guidance competes with the prior and is known to degrade sample quality when pushed hard.
+\textbf{Guidance for inverse problems.} Given a differentiable measurement of the output, a diffusion model can be steered at sampling time without retraining. Diffusion posterior sampling \cite{chung2023dps} and universal guidance \cite{bansal2023} estimate the clean sample at each step, apply the measurement, and follow the gradient of the mismatch. If the guidance is too strong, it works against the prior and sample quality drops.
 
-\head{Descriptor-conditioned generation in materials science.} The closest developed analogue is microstructure generation, where diffusion models are conditioned on physical descriptors such as volume fraction or guided toward target spatial statistics \cite{sd35micro,duereth2023}. This work shows that scientific descriptors can condition a diffusion model, but it concerns two-dimensional phase images, not measured height data, and does not use standardised parameters.
+\textbf{Descriptor-conditioned generation.} The closest developed analog is microstructure generation in materials science, where diffusion models are conditioned on process variables or physical descriptors, including a LoRA-adapted Stable Diffusion model \cite{sd35micro,duereth2023}. That work deals with phase images instead of measured height data, and it does not use standardized parameters.
 
-\head{Closest prior work and the gap.} A 2024 course report from the University of Delaware with 3M \cite{paruchuri2024} trained an unconditional diffusion model from scratch on synthetic hemisphere height maps and guided it toward six height parameters and an optical property. To our knowledge, no work has (i) adapted a pretrained diffusion foundation model to measured surfaces from several manufacturing processes, (ii) covered all five ISO~25178-2 parameter families through a differentiable operator library, (iii) combined learned multimodal conditioning with metric guidance, or (iv) used the resulting model to measure how much of a surface the standard's parameters specify. This proposal addresses all four.
+\textbf{Closest prior work and the gap.} An unpublished 2024 course report from the University of Delaware with 3M mentors \cite{paruchuri2024} trained an unconditional diffusion model on synthetic hemisphere height maps and guided it toward six height parameters and an optical property. To our knowledge, no work has (i) adapted a pretrained diffusion model to measured surfaces from several manufacturing processes, (ii) covered all five ISO 25178-2 parameter families with differentiable operators, (iii) combined learned multimodal conditioning with metric guidance, or (iv) used such a model to measure how much of a surface the standard specifies.
 
-\section{Methodology}
+\subsection{Preliminary study: the language-model baseline}
 
-\subsection{Task formalisation}
+We have already run the strongest existing alternative, and the way it fails is the motivation for this proposal.
 
-\head{Input.} A specification consists of a parameter vector $p^{*}$ of up to 28 ISO~25178-2 values in five families (height, functional and volume, spatial, hybrid, feature), a mask $m$ marking which families are given, the grid size and sampling interval, and optionally a process description $c_{\text{text}}$ and an image $c_{\text{img}}$.
+\textbf{Protocol.} Each of three language models, at high reasoning effort, wrote one Python program in a fresh session that turns ISO 25178-2 parameters and a grid into a height map. The prompt gave no hints about method, and the model could test up to five times on one example surface. The program was then run unchanged, in a sandbox, three times on each of seven measured surfaces. This was repeated three times per model. Each program produces a stage 1 surface from the height and functional parameters and a stage 2 surface from all 28.
 
-\head{Output.} A height map $z$ of $H \times W$ values in micrometres on the given grid. The task is one-to-many: repeated sampling should give different surfaces that all satisfy the specification.
-
-\head{Traditional formulation.} Synthesis is posed as constructing a random field with prescribed second-order statistics: choose a spectrum and a height distribution whose implied parameters equal $p^{*}$, then sample. This works only for parameters that have an analytical link to those two functions, and it fixes the form of the surface in advance.
-
-\head{Reformulation.} We treat synthesis as conditional generation with a known measurement operator. Let $P$ be the function that computes the ISO parameters from a height map. We want samples from
-\begin{equation}
-p(z \mid p^{*}, m, c_{\text{text}}, c_{\text{img}}) \;\propto\; p_{\theta}(z \mid c_{\text{text}}, c_{\text{img}}, p^{*}, m)\;\exp\!\big(-\lambda\, \lVert m \odot (P(z) - p^{*}) \rVert^{2}_{W}\big).
-\end{equation}
-The first factor is a learned prior over what surfaces look like, supplied by an adapted foundation model. The second is a hard physical constraint that needs no learning, because $P$ is defined by the standard. The weighted norm scales each parameter by its magnitude, so that a 10\% error counts equally for a 0.1\um{} roughness and a 60\um{} peak height. The foundation model contributes what data is too scarce to teach from scratch; the operator contributes what data should not be asked to teach at all.
-
-\subsection{Foundation model selection}
-
-The system uses three pretrained foundation models, all with open weights, and trains only small modules around them (Table~\ref{tab:components}).
-
-\begin{table}[h]
-\caption{Components, choices and justification.}\label{tab:components}
+\begin{table}[!htb]
+\caption{Parameters within 10\% of target (of 28), stage 2, mean over seven surfaces and three runs.}
 \small
-\begin{tabularx}{\textwidth}{@{}p{2.1cm}p{3.3cm}p{3.0cm}L@{}}
-\toprule
-Component & Choice & Alternative considered & Why \\
-\midrule
-Generative backbone & Stable Diffusion 2.1 base: latent diffusion, 865\,M-parameter U-Net \cite{rombach2022} & Stable Diffusion 3.5 Medium (2.5\,B); a 30\,M-parameter pixel-space U-Net from scratch & Fits a 16\,GB GPU with LoRA; mature adapter tooling; the same backbone transferred to depth maps in Marigold \cite{ke2024marigold}. The from-scratch U-Net is the baseline for H5. \\
-Text encoder & The backbone's own OpenCLIP ViT-H, frozen & None & Process descriptions are short natural language; no training needed. \\
-Vision encoder & DINOv2 ViT-B/14, frozen \cite{oquab2024} & CLIP ViT-H image encoder & Self-supervised features respond to texture and local structure; CLIP features are tuned to object semantics. Compared in an ablation. \\
-Parameter encoder & New: a small MLP per family producing one token each, plus a learned ``not given'' token & Writing the numbers into the text prompt & Text encoders represent numeric magnitudes poorly, and $S_{dr}$ spans three orders of magnitude across surfaces. \\
-Measurement operator & New: differentiable ISO~25178-2 library, no learned parameters & A learned regressor from surface to parameters & The standard defines the calculation exactly; a learned surrogate would add error and need its own training data. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\head{Why a diffusion model and not a language model.} The preliminary study used language models because they need no training data. They succeed at the part of the task that is programmable, and fail at the part that must be learned from examples of real surfaces. A generative image model is the appropriate architecture for the second part, and a pretrained one is required because of the data regime.
-
-\head{Why latent diffusion.} Working in the latent space of the pretrained autoencoder is what makes the backbone reusable. It also carries the main technical risk. The autoencoder was trained on 8-bit colour photographs, and height maps are single-channel with a dynamic range that matters. Following Marigold \cite{ke2024marigold}, each height map is normalised to the range $-1$ to $1$ using robust percentiles, replicated across three channels and encoded; the physical scale is restored afterwards from the specified $S_q$. Before any training, we will encode and decode all measured patches and compare the parameters before and after. If the round trip changes slope-sensitive parameters ($S_{dq}$, $S_{dr}$) by more than 5\%, we will fine-tune the decoder on height data, and fall back to the pixel-space model if that is insufficient.
-
-\subsection{Integration paradigm}
-
-The design combines parameter-efficient fine-tuning (paradigm B) with the foundation model acting as one component of a larger system (paradigm D). Figure~\ref{fig:arch} shows the whole pipeline. Prompting alone (paradigm A) is the zero-shot baseline, and full fine-tuning (paradigm C) is ruled out by the data: about 1,000 overlapping training crops cannot update 865\,M weights without overfitting.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.92\textwidth]{fig2_architecture.png}
-\caption{Proposed system. Three conditioning inputs enter a frozen pretrained diffusion backbone through one trained and two frozen encoders. Only the LoRA adapters, the parameter encoder and the image adapter are trained. At sampling time the differentiable ISO~25178-2 operators measure the current estimate and their gradient steers the next denoising step.}\label{fig:arch}
-\end{figure}
-
-\head{Parameter-efficient fine-tuning.} The U-Net and both encoders are frozen. LoRA adapters \cite{hu2022lora} of rank 16 are added to the attention projections of the U-Net, about 3\,M trainable weights, or 0.4\% of the backbone. The parameter encoder and the image adapter are new and trained in full. Rank is an ablation variable.
-
-\head{Multimodal conditioning.} The three inputs follow the pattern of Diffusion Policy \cite{chi2023}, where a state vector modulates the network and images are attended to.
-\begin{itemize}
-\item \emph{Parameter vector (the ``state'').} Each value is log-scaled where it is strictly positive and standardised. One small MLP per family maps its values to a token. The five tokens join the text tokens in cross-attention, and their pooled sum is added to the timestep embedding, so that it modulates every residual block \cite{perez2018film}.
-\item \emph{Image (the ``camera frame'').} DINOv2 patch features pass through a trained projection into a separate cross-attention path beside the text path, as in IP-Adapter \cite{ye2023ipadapter}.
-\item \emph{Process text.} A short description such as ``ground 316 stainless steel'' goes through the unchanged text pathway.
-\end{itemize}
-During training each input is dropped at random: every parameter family with probability 0.3, the image with 0.5, the text with 0.1. A dropped family is replaced by its ``not given'' token. One model can then generate from any subset of inputs, which is what makes the modality study (H3) and the staged generation below possible, and it enables classifier-free guidance \cite{ho2022cfg} on each input separately.
-
-\head{Training objective.} The loss is the standard noise-prediction loss plus a metric-consistency term, applied only at low noise levels where the one-step estimate of the clean surface is reliable:
-\begin{equation}
-\mathcal{L} = \mathbb{E}\,\lVert \epsilon - \epsilon_{\theta}(x_t, t, c) \rVert^{2} \;+\; \beta\,\mathbb{1}[t < t_0]\; \lVert P(D(\hat{x}_0)) - p^{*} \rVert^{2}_{W}.
-\end{equation}
-Here $D$ is the autoencoder's decoder and $\hat{x}_0$ is the clean latent predicted from $x_t$. The second term teaches the adapters that the numbers in the conditioning are measurements of the output, not labels.
-
-\head{Metric guidance at sampling time.} At each denoising step, the current clean estimate is decoded to a height map, measured with the differentiable operators, and compared with the targets. The gradient of the mismatch with respect to the latent is added to the update, following diffusion posterior sampling \cite{chung2023dps}:
-\begin{equation}
-x_{t-1} \leftarrow x_{t-1} - \eta_t \,\nabla_{x_t} \lVert m \odot \big(P(D(\hat{x}_0(x_t))) - p^{*}\big) \rVert^{2}_{W}.
-\end{equation}
-Conditioning gets the sample into the right region of surface space; guidance closes the remaining gap on the numbers. Their relative contribution is the subject of H4.
-
-\head{Differentiable ISO~25178-2 operators.} This library is the main engineering contribution, and it is what lets a general-purpose model respect a domain standard \cite{iso25178}.
-
-\begin{center}
-\small
-\begin{tabularx}{\textwidth}{@{}p{2.6cm}p{4.6cm}L@{}}
-\toprule
-Family & Parameters & How it is made differentiable \\
-\midrule
-Height & $S_a, S_q, S_{sk}, S_{ku}, S_p, S_v, S_z$ & Moments are already smooth; extremes use a soft maximum. \\
-Functional and volume & $S_k, S_{pk}, S_{vk}, S_{mr1}, S_{mr2}, V_{mp}, V_{mc}, V_{vc}, V_{vv}$ & The material ratio curve is a sort of the heights; a differentiable sort \cite{blondel2020} gives gradients through it. \\
-Spatial & $S_{al}, S_{tr}, S_{td}$ & Autocorrelation by FFT; the 0.2 threshold crossing is replaced by a soft crossing along each direction. \\
-Hybrid & $S_{dq}, S_{dr}$ & Finite differences, directly differentiable. \\
-Feature & $S_{pd}, S_{pc}, S_{10z}, S_{da}, S_{ha}, S_{dv}, S_{hv}$ & Watershed segmentation is discrete. Handled by learned conditioning; gradient-free guidance is tested as an experiment. \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-Each operator is validated against a non-differentiable reference implementation and against the open-source Surfalize library \cite{schell2024} before use.
-
-\head{Staged generation.} Stage 1 samples from the height and functional families only. Stage 2 adds noise to the stage 1 result up to an intermediate step and denoises again with all families given. Stage 2 is therefore a modification of stage 1 by construction, and the difference between the two shows what the spatial, hybrid and feature parameters add.
-
-\subsection{Data strategy}
-
-\head{Source.} The dataset is 14 areal scans from a coherence scanning interferometer, with form removed, covering grinding, turning, vertical milling, lapping, polishing, cold rolling, powder coating, laser powder bed fusion and three vat-polymerisation printing processes. Thirteen scans are about $1000 \times 1000$ points; sampling intervals range from 0.16 to 3.06\um.
-
-\head{Training examples.} The training region of each scan (see Splits) is cut into $256 \times 256$ crops at a stride of 64 points, giving about 1,000 crops, or 8,000 with the eight flips and rotations. The backbone is run at this resolution, so heights are never resampled. These crops overlap heavily. The number of independent examples is closer to six per scan, which is the reason a pretrained prior is needed and the reason the splits below are strict.
-
-\head{Labels at no annotation cost.} Every crop is labelled automatically by running the reference ISO implementation on it, after removing a least-squares plane. Parameters depend on the evaluation area, so labels are always computed on the crop itself and never inherited from the full scan. Under flips and rotations all parameters are unchanged except the texture direction $S_{td}$, which is transformed with the crop. The sampling interval is given to the model as part of the parameter vector, since slope and spatial parameters are meaningless without it.
-
-\head{Image input.} Two candidates are compared. The first is the instrument's intensity image of the same area, which is recorded with every scan and is a camera view, not height data. The second is a height crop from a different, non-overlapping region of the same part. The target height map itself is never used.
-
-\head{Splits.}
-\begin{itemize}
-\item \emph{Within-surface.} Each scan is divided into a training region (the left 60\%) and a test region (the right 30\%), with a 10\% gap so that no test crop overlaps a training crop.
-\item \emph{Leave-one-process-out.} The model is retrained with one surface type removed entirely and tested on it. This measures generalisation to a process never seen, the harder and more useful case.
-\end{itemize}
-
-\head{Leakage and memorisation.} With so few scans, a model can score well by reproducing its training crops. Every generated surface is compared with its nearest training crop by normalised cross-correlation over all shifts and symmetries, and the distribution is reported beside the same statistic for held-out real crops. For the image input, we check whether heights can be regressed from the intensity image alone; if they can, that input leaks the answer and its results are reported with that caveat.
-
-\head{Extension.} If more data is needed, the conditioning modules can be pretrained on classical synthetic surfaces, which are unlimited and exactly labelled, before the measured scans are used.
-
-\subsection{Implementation and compute}
-
-\head{Tooling.} PyTorch with the Hugging Face \texttt{diffusers} and \texttt{peft} libraries for the backbone, schedulers and LoRA; \texttt{transformers} for DINOv2. The operator library is written in PyTorch so that it runs on the GPU inside the sampling loop. The scoring harness and sandbox from the preliminary study are reused unchanged for evaluation.
-
-\head{Hardware.} One workstation GPU with 16\,GB of memory (NVIDIA RTX 5080) is sufficient for the main model. At $256 \times 256$ with mixed precision, LoRA training of this backbone fits comfortably at a batch size of 16. The university cluster is needed only for the ablation grid.
-
-\head{Cost estimates.} These are planning figures, to be replaced by measurements.
-
-\begin{center}
-\small
-\begin{tabularx}{0.9\textwidth}{@{}p{6.2cm}L@{}}
-\toprule
-Item & Estimate \\
-\midrule
-One training run (20,000 steps) & 6 to 10 GPU-hours \\
-Full ablation grid (about 20 runs) & 150 to 200 GPU-hours \\
-Sampling without guidance, 50 steps & about 2\,s per surface \\
-Sampling with guidance & about 10 to 20\,s per surface; each step adds a decoder pass and a backward pass \\
-Trainable weights & about 3\,M LoRA + 5\,M conditioning modules, against 865\,M frozen \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-\head{Guidance cost.} Back-propagating through the decoder at every step is the expensive part. Two standard reductions are planned: applying guidance only in the second half of sampling, where the clean estimate is meaningful, and every other step. Both are included in the efficiency results.
-
-\subsection{Evaluation protocol}\label{sec:eval}
-
-All methods receive the same crop-level specifications from the test regions and are scored by the same reference implementation. Each specification is sampled three times.
-
-\head{Metrics.}
-\begin{itemize}
-\item \emph{Specification match (H1).} Relative error per parameter, and the number of the 28 parameters within 10\% of target, reported per family. This is the measure used in the preliminary study.
-\item \emph{Structure (H2).} Distance between radially averaged power spectra in log space. For surfaces with discrete features, the count and size distribution of segmented features, such as spatter particles per mm$^2$. For periodic surfaces, the presence and period of spectral peaks.
-\item \emph{Human evaluation (H2).} A metrologist sees real and generated crops unlabelled and in random order, judges each as real or generated, and names the manufacturing process. A generator succeeds when real-or-generated accuracy approaches chance and process identification matches the rate for real crops.
-\item \emph{Diversity and memorisation.} Pairwise correlation between samples for one specification, and nearest-training-crop similarity.
-\item \emph{Robustness.} Performance on the held-out process, and on specifications perturbed outside the training range.
-\item \emph{Efficiency.} Training GPU-hours, sampling time and peak memory.
-\end{itemize}
-
-\begin{table}[h]
-\caption{Baselines and ablations.}\label{tab:eval}
-\small
-\begin{tabularx}{\textwidth}{@{}p{3.6cm}Lp{1.9cm}@{}}
-\toprule
-Comparison & What is run & Tests \\
-\midrule
-Classical baseline & Spectral synthesis with a height-distribution transform \cite{wu2000,perezrafols2019} & H1, H2 \\
-Language-model programs & Programs written by Claude Opus 5.5, GPT-6.2 Sol and Gemini 4 Neon (done, Section~\ref{sec:prelim}), rerun on the crop specifications & H1, H2 \\
-Zero-shot foundation model & Unadapted Stable Diffusion prompted with the process description, rescaled to the target $S_q$ & H5 \\
-Guidance only & Unadapted backbone, and an unconditional model as in \cite{paruchuri2024}, with metric guidance & H4 \\
-Conditioning only & Adapted model, no guidance & H4 \\
-Random initialisation & Same U-Net architecture and conditioning, trained from scratch & H5 \\
-Smaller model from scratch & 30\,M-parameter pixel-space U-Net & H5 \\
-Data scaling & LoRA and from-scratch models trained on 25\%, 50\% and 100\% of the scans & H5 \\
-Modalities & Parameters only; + text; + image; text and image without parameters & H3 \\
-Parameter families & Families added one at a time; two-stage generation & H3 \\
-Guidance weight & Sweep, with the trade-off between parameter match and spectral distance & H4 \\
-LoRA rank & 4, 16, 64 & Design choice \\
-Vision encoder & DINOv2 against CLIP & Design choice \\
-Training loss & With and without the metric-consistency term & Design choice \\
-Feature parameters & Gradient-free guidance on and off & Design choice \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\head{What would count as failure.} If the from-scratch model matches the adapted one at every data fraction, natural-image pretraining does not transfer to height maps, and H5 is rejected. If adding the image input does not improve structure scores over parameters alone on held-out regions, then either the parameters already specify the surface or the image pathway is not being used; the family ablation distinguishes the two. Both outcomes are informative and will be reported.
-
-\section{Preliminary results: the language-model baseline}\label{sec:prelim}
-
-The strongest existing alternative has already been run, and its failure pattern motivates the proposal.
-
-\head{Protocol.} Each of three language models, at high reasoning effort, was asked in a fresh session to write one Python program that takes ISO~25178-2 parameters and a grid and returns a height map. The prompt gave no hints about method. The model could test its program up to five times on one example surface. The final program was then run unchanged, in a sandbox, three times on each of seven measured surfaces at full resolution. This was repeated three times per model to measure program-to-program variation. Programs produce a stage 1 surface from the height and functional parameters and a stage 2 surface from all 28.
-
-\begin{table}[h]
-\caption{Parameters within 10\% of target (of 28), stage 2, mean over seven surfaces and three runs.}\label{tab:prelim}
-\centering\small
-\begin{tabular}{@{}lccccc@{}}
+\begin{tabular}{@{}lcccc>{\raggedright\arraybackslash}p{3.2cm}@{}}
 \toprule
 Model & Program A & Program B & Program C & Mean & API cost per program (USD) \\
 \midrule
@@ -268,40 +90,190 @@ Gemini 4 Neon & 21.6 & 21.8 & 20.5 & 21.3 & 1.03 to 6.82 \\
 \end{tabular}
 \end{table}
 
-\head{Finding 1: the models are equally good, and the variation is between programs.} Model means differ by 1.3 parameters; programs from a single model differ by up to 2.9. One program crashed on its own stage 2 code.
+\textbf{Finding 1: the models perform alike and the variation is between programs.} Model means differ by 1.3 parameters, while programs from one model differ by up to 2.9. One program crashed on its own stage 2 code. When shown the error, the model repaired it, and the repaired program scored 23.7.
 
-\head{Finding 2: what is matched follows what is programmable.} Figure~\ref{fig:match} shows the match rate per parameter. Height and functional parameters, which follow from the height distribution, are matched 88 to 99\% of the time. Spatial parameters, which follow from the spectrum, reach 63 to 84\%. Feature parameters, which depend on the arrangement of individual peaks and pits, reach 39 to 50\%, and one of them ($S_{dv}$, mean dale volume) is below 20\% for every model.
+\textbf{Finding 2: what is matched follows what is programmable (Figure 1).} Height and functional parameters, which follow from the height distribution, are matched 88 to 99\% of the time. Spatial parameters, which follow from the spectrum, reach 63 to 84\%. Feature parameters, which depend on the arrangement of individual peaks and pits, reach 39 to 50\%.
 
-\begin{figure}[h]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{fig3_parameter_match.png}
-\caption{Share of cases (\%) in which each parameter is within 10\% of its target, stage 2, averaged over each model's working programs, seven surfaces and three runs. Match rates fall from left to right as parameters depend less on the height distribution and more on spatial arrangement.}\label{fig:match}
+\caption{Share of cases (\%) in which each parameter is within 10\% of its target, stage 2, averaged over each model's working programs, seven surfaces and three runs. Match rates fall from left to right as parameters depend less on the height distribution and more on spatial arrangement.}
 \end{figure}
 
-\head{Finding 3: matching the numbers does not reproduce the surface.} Figure~\ref{fig:surfaces} shows the two clearest cases. On the laser powder bed fusion surface the programs matched 19.7 parameters on average and reproduced the diagonal track direction, but the spatter particles that define the process are replaced by elongated streaks. On the projection-printed polymer they matched 21.1 parameters and produced isotropic noise where the measured surface has a regular pixel grid. In both cases a metrologist would reject the synthetic surface at a glance, although 70 to 75\% of its parameters are correct.
+\textbf{Finding 3: matching the numbers does not reproduce the surface (Figure 2).} On the laser powder bed fusion surface the programs matched 19.7 parameters on average and reproduced the track direction, but drew the spatter particles as elongated streaks. On the projection-printed polymer they matched 21.1 and produced isotropic noise where the scan has a regular pixel grid. A metrologist would reject both at a glance, although 70 to 75\% of the parameters are correct.
 
-\begin{figure}[h]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=0.86\textwidth]{fig1_baseline_surfaces.png}
-\caption{Measured surfaces and stage 2 outputs of one program per language model, on a common height scale per row, set to the 99.5th percentile of the measured absolute height (the spatter particles, up to 89\um{} high, exceed it and are shown saturated). Top: the programs reproduce the track direction of the laser-fused surface but not its spatter particles. Bottom: the pixel grid of the printed polymer is absent from every output.}\label{fig:surfaces}
+\includegraphics[width=0.88\textwidth]{fig1_baseline_surfaces.png}
+\caption{Measured surfaces and stage 2 outputs of one program per language model, on a common height scale per row, set to the 99.5th percentile of the measured absolute height (the spatter particles, up to 89\,\textmu{}m high, exceed it and are shown saturated). Top: the programs reproduce the track direction of the laser-fused surface but not its spatter particles. Bottom: the pixel grid of the printed polymer is absent from every output.}
 \end{figure}
 
-\head{Implication.} A written program is an efficient way to hit distribution-level parameters, and it costs a few dollars. It has no access to what real surfaces look like. The proposed model is aimed at exactly the part these programs miss, and Table~\ref{tab:prelim} sets the bar it must clear on the part they get right.
+\textbf{Implication.} A written program can match distribution-level parameters for a few dollars, but it has no knowledge of what real surfaces look like. The proposed model is aimed at what these programs miss, and Table 1 gives the score it has to match on the parameters they already get right.
 
-\head{Caveat on the measurements.} The parameter code used for scoring agrees with the Surfalize library \cite{schell2024} exactly on the height family and within a few percent on the functional family. The two differ by 5 to 20\% on $S_{dq}$ and $S_{dr}$, and the feature family uses a simplified segmentation that has not yet been validated against commercial software. Scores are internally consistent, because the same code computes targets and results, but feature-family numbers should be read as provisional.
+\textbf{Caveat.} The scoring code agrees with the Surfalize library \cite{schell2024} exactly on the height family and within a few percent on the functional family. Sdq and Sdr differ by 5 to 20\%, and the feature family uses a simplified segmentation not yet validated against commercial software, so feature-family numbers are provisional.
 
-\section{Risks and limitations}
+\section{Methodology}
+
+\subsection{Task formalization}
+
+\textbf{Input.} A specification consists of a parameter vector $p^{*}$ of up to 28 ISO 25178-2 values in five families (height, functional and volume, spatial, hybrid, feature), a mask m marking which families are given, the grid size and sampling interval, and optionally a process description $c_{\text{text}}$ and an image $c_{\text{img}}$.
+
+\textbf{Output.} A height map z of H $\times$ W values in micrometers on the given grid. The task is one-to-many, so repeated sampling should give different realistic surfaces that all satisfy the specification.
+
+\textbf{Traditional formulation.} Synthesis is usually posed as constructing a random field. One chooses a spectrum and a height distribution whose implied parameters equal $p^{*}$, and then samples from it. This covers only parameters with an analytical link to those two functions, and fixes the form of the surface in advance.
+
+\textbf{Reformulation.} We split the problem into two parts and give each to the tool that suits it. The adapted foundation model learns from examples what real surfaces look like. Whether a surface has the requested parameter values is not learned. It is checked with the standard's own formulas, written here as P, the function that computes the ISO parameters from a height map. Generating a surface then means drawing one that the model considers realistic and for which P returns values close to the targets $p^{*}$:
+
+\begin{equation}
+\text{find a realistic height map } z \text{ such that } P(z) \approx p^{*}
+\end{equation}
+
+Errors are measured relative to each parameter's size, so a 10\% error counts equally for a 0.1\,\textmu{}m roughness and a 60\,\textmu{}m peak height.
+
+\subsection{Foundation model selection}
+
+The system uses three pretrained foundation models, all with open weights, and trains only small modules around them (Table 2).
+
+\begin{table}[!htb]
+\caption{Components, choices and justification.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}p{3.3cm}p{3.0cm}L@{}}
+\toprule
+Component & Choice & Alternative considered & Why \\
+\midrule
+Generative backbone & Stable Diffusion 2.1 base: latent diffusion, 865 M-parameter U-Net, 512 $\times$ 512 px \cite{rombach2022} & Stable Diffusion 3.5 Medium (2.5 B); a 30 M-parameter pixel-space U-Net trained from scratch & Fits a 16 GB GPU with LoRA; mature adapter tooling; the same backbone transferred to depth maps in Marigold \cite{ke2024marigold}. The from-scratch U-Net is kept as the baseline for H5. \\
+Text encoder & The backbone's own OpenCLIP ViT-H, frozen & None & Process descriptions are short natural language; no training needed. \\
+Vision encoder & DINOv2 ViT-B/14, frozen \cite{oquab2024} & CLIP ViT-H image encoder & Self-supervised features respond to texture and local structure; CLIP features are tuned to object semantics. Compared in an ablation. \\
+Parameter encoder & New: a small MLP per family producing one token each, plus a learned ``not given'' token & Writing the numbers into the text prompt & Text encoders represent numeric magnitudes poorly, and a parameter such as Sdr spans three orders of magnitude across surfaces. \\
+Measurement operator & New: differentiable ISO 25178-2 library, no learned parameters & A learned regressor from surface to parameters & The standard defines the calculation exactly; a learned surrogate would add error and need its own training data. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Why latent diffusion.} The pretrained autoencoder is what makes the backbone reusable, but it was trained on 8-bit color photographs, and height maps are single-channel with a dynamic range that matters. Following Marigold \cite{ke2024marigold}, each height map is normalized to $-$1 to 1, replicated across three channels and encoded. The physical scale is then restored from the specified Sq. Before any training we will encode and decode all measured crops and compare their parameters. If slope-sensitive parameters (Sdq, Sdr) change by more than 5\%, we will fine-tune the decoder on height data, with the pixel-space model as the fallback.
+
+\subsection{Integration paradigm}
+
+The design combines parameter-efficient fine-tuning (paradigm B) with the foundation model as one component of a larger system (paradigm D), shown in Figure 3. Prompting alone (paradigm A) is the zero-shot baseline. Full fine-tuning (paradigm C) is ruled out by the data, because about 1,000 overlapping crops cannot update 865 M weights without overfitting.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\textwidth]{fig2_architecture.png}
+\caption{Proposed system. Three conditioning inputs enter a frozen pretrained diffusion backbone through one trained and two frozen encoders. Only the LoRA adapters, the parameter encoder and the image adapter are trained. At sampling time the differentiable ISO 25178-2 operators measure the current estimate and their gradient steers the next denoising step.}
+\end{figure}
+
+\textbf{Parameter-efficient fine-tuning.} The U-Net and both encoders are frozen. LoRA adapters \cite{hu2022lora} of rank 16 on the U-Net's attention projections add about 3 M trainable weights, which is 0.4\% of the backbone. The parameter encoder and image adapter are new and trained in full.
+
+\textbf{Multimodal conditioning.} The three inputs follow the pattern of Diffusion Policy \cite{chi2023}.
 
 \begin{itemize}
-\item \head{Transfer may fail (H5).} Natural-image pretraining may give no advantage on height data. The from-scratch and data-scaling comparisons test this directly, and the pixel-space model is a working fallback.
-\item \head{Height precision.} The pretrained autoencoder may blur fine texture and bias slope parameters. The round-trip check is run before any training.
-\item \head{Few surface types.} With 14 scans and one or two per process, generalisation to an unseen process is likely to be weak. The leave-one-process-out test is included to measure this, not to hide it, and the study's claims are limited to the processes covered.
-\item \head{Memorisation.} Heavily overlapping crops from few scans invite copying. Strict region splits and the nearest-neighbour check address it.
-\item \head{Image leakage.} The intensity image may predict heights too well to count as independent information. The regression check decides whether it can be used.
-\item \head{Guidance against the prior.} Strong metric guidance can produce surfaces that satisfy the numbers and look wrong. The guidance sweep reports both sides of that trade-off.
-\item \head{Feature parameters.} They are not differentiable and are the least reliably measured. They may remain the weakest family for the diffusion model as they are for the language models.
-\item \head{Scale.} Results are at crop level. Generating a full $1000 \times 1000$ scan with consistent long-wavelength structure requires tiled or multi-scale sampling and is left as an extension.
+\item \emph{Parameter vector (the ``state'').} Values are log-scaled and standardized, and a small MLP per family maps them to one token. The five tokens join the text tokens in cross-attention, and their pooled sum is added to the timestep embedding, modulating every residual block \cite{perez2018film}.
+\item \emph{Image (the ``camera frame'').} DINOv2 patch features pass through a trained projection into a separate cross-attention path, as in IP-Adapter \cite{ye2023ipadapter}.
+\item \emph{Process text.} A description such as ``ground 316 stainless steel'' uses the unchanged text pathway.
 \end{itemize}
+
+In training, each input is dropped at random (each parameter family with probability 0.3, the image 0.5, the text 0.1) and replaced by a learned ``not given'' token. One model can then generate from any subset of inputs, which enables the modality study (H3), staged generation, and classifier-free guidance \cite{ho2022cfg} on each input.
+
+\textbf{Training objective.} We use the standard noise-prediction loss plus a metric-consistency term, which is applied only at low noise levels where the one-step estimate of the clean surface is reliable:
+
+\begin{equation}
+\mathcal{L} = \mathbb{E}\,\lVert \epsilon - \epsilon_{\theta}(x_t, t, c) \rVert^{2} \;+\; \beta\,\mathbb{1}[t < t_0]\; \lVert P(D(\hat{x}_0)) - p^{*} \rVert^{2}_{W}
+\end{equation}
+
+D is the autoencoder's decoder and $\hat{x}_0$ the clean latent predicted from $x_t$. The second term teaches the adapters to treat the conditioning numbers as measurements of the output and not as arbitrary labels.
+
+\textbf{Metric guidance at sampling time.} At each denoising step the clean estimate is decoded, measured with the differentiable operators and compared with the targets. The gradient of the mismatch is added to the update, following diffusion posterior sampling \cite{chung2023dps}:
+
+\begin{equation}
+x_{t-1} \leftarrow x_{t-1} - \eta_t \,\nabla_{x_t} \lVert m \odot \big(P(D(\hat{x}_0(x_t))) - p^{*}\big) \rVert^{2}_{W}
+\end{equation}
+
+Conditioning puts the sample in the right region of surface space, and guidance then closes the remaining gap on the numbers (H4).
+
+\textbf{Differentiable ISO 25178-2 operators.} This library is the main engineering contribution, because it is what lets a general-purpose model respect a domain standard.
+
+\begin{itemize}
+\item \emph{Height} (Sa, Sq, Ssk, Sku, Sp, Sv, Sz). Sa, Sq, Ssk and Sku are averages of powers of the heights ($|z|$, $z^2$, $z^3$, $z^4$), so they are differentiable as written. The extremes depend on a single point, so they use a soft maximum that spreads the gradient over all heights.
+\item \emph{Functional and volume} (Sk, Spk, Svk, Smr1, Smr2, Vmp, Vmc, Vvc, Vvv). The material ratio curve is a sort of the heights, so a differentiable sort \cite{blondel2020} gives gradients through it.
+\item \emph{Spatial} (Sal, Str, Std). ISO 25178-2 \cite{iso25178} defines Sal and Str by the distance at which the autocorrelation first decays to 0.2. Autocorrelation is computed by FFT, and the 0.2 threshold crossing is replaced by a soft crossing along each direction.
+\item \emph{Hybrid} (Sdq, Sdr). These are computed with finite differences, which are directly differentiable.
+\item \emph{Feature} (Spd, Spc, S10z, Sda, Sha, Sdv, Shv). Watershed segmentation is discrete, so these are handled by learned conditioning. Gradient-free guidance is tested as an experiment.
+\end{itemize}
+
+Each operator is validated against a reference implementation and the open-source Surfalize library \cite{schell2024}.
+
+\textbf{Staged generation.} Stage 1 samples from the height and functional families only. Stage 2 re-noises that result to an intermediate step and denoises with all families given, so it is a modification of stage 1 by construction. The difference shows what the spatial, hybrid and feature parameters add.
+
+\subsection{Data strategy}
+
+\textbf{Source.} The dataset is the 14 form-removed areal scans in the preliminary generation project dataset, measured with a coherence scanning interferometer. Seven of them were used in the preliminary study. They cover grinding, turning, vertical milling, lapping, polishing, cold rolling, powder coating, laser powder bed fusion and three vat-polymerization printing processes. Thirteen scans are about 1000 $\times$ 1000 points, and sampling intervals range from 0.16 to 3.06\,\textmu{}m.
+
+\textbf{Training examples.} The training region of each scan is cut into 256 $\times$ 256 crops at a stride of 64 points, which gives about 1,000 crops, or 8,000 with flips and rotations. The backbone runs at this resolution, so heights are never resampled. The crops overlap heavily, so the number of independent examples is closer to six per scan. This is why a pretrained prior is needed and why the splits are strict.
+
+\textbf{Labels at no annotation cost.} Each crop is labeled automatically by the reference ISO implementation, after removing a least-squares plane. Parameters depend on the evaluation area, so labels are computed on the crop and are not inherited from the full scan. The sampling interval is given to the model with the parameters, since slope and spatial parameters are meaningless without it.
+
+\textbf{Image input.} We compare two candidates. The first is the instrument's intensity image of the same area (a camera view recorded with every scan, not height data). The second is a height crop from a non-overlapping region of the same part. The target height map is never used.
+
+\textbf{Splits.}
+
+\begin{itemize}
+\item \emph{Within-surface.} Each scan is split into a training region (left 60\%) and a test region (right 30\%), with a 10\% gap so no test crop overlaps a training crop.
+\item \emph{Leave-one-process-out.} The model is retrained with one surface type removed and tested on it, measuring generalization to an unseen process.
+\end{itemize}
+
+\textbf{Leakage and memorization.} With so few scans, a model can score well by copying training crops. Each generated surface is compared with its nearest training crop by normalized cross-correlation, and the distribution is reported beside that of held-out real crops. For the image input, we check whether heights can be regressed from the intensity image alone. If they can, its results are reported with that caveat.
+
+\subsection{Implementation and compute}
+
+\textbf{Tooling.} We will use PyTorch with the Hugging Face \texttt{diffusers}, \texttt{peft} and \texttt{transformers} libraries. The operator library is written in PyTorch so it runs on the GPU inside the sampling loop. The scoring harness from the preliminary study is reused for evaluation.
+
+\textbf{Hardware.} One 16 GB workstation GPU (NVIDIA RTX 5080) is sufficient for the main model. At 256 $\times$ 256 with mixed precision, LoRA training fits at a batch size of 16. The university cluster is needed only for the ablation grid.
+
+\textbf{Cost estimates.} These are planning estimates and will be replaced by measured values. One training run of 20,000 steps should take 6 to 10 GPU-hours, and the full ablation grid of about 20 runs, including leave-one-process-out, 150 to 200 GPU-hours. Sampling takes about 2 s per surface without guidance (50 steps) and 10 to 20 s with it, since each guided step adds a decoder pass and a backward pass. About 3 M LoRA weights and 5 M conditioning-module weights are trained, against 865 M frozen.
+
+\textbf{Guidance cost.} Back-propagating through the decoder is the expensive part of guidance. It will be applied only in the second half of sampling and on alternate steps, and both settings are included in the efficiency results.
+
+\subsection{Evaluation protocol}
+
+All methods receive the same crop-level specifications from the test regions and are scored by the same reference implementation. Each specification is sampled three times.
+
+\textbf{Metrics.}
+
+\begin{itemize}
+\item \emph{Specification match (H1).} Relative error per parameter, and the number of the 28 within 10\% of target, per family.
+\item \emph{Structure (H2).} Distance between radially averaged power spectra; for discrete features, the count and size distribution of segmented features such as spatter particles per mm$^2$; for periodic surfaces, the presence and period of spectral peaks.
+\item \emph{Human evaluation (H2).} A metrologist judges unlabeled real and generated crops as real or generated and names the process. Success is real-or-generated accuracy near chance, with process identification matching the rate for real crops.
+\item \emph{Diversity and memorization.} Correlation between samples for one specification, and nearest-training-crop similarity.
+\item \emph{Robustness.} The held-out process, and specifications perturbed outside the training range.
+\item \emph{Efficiency.} Training GPU-hours, sampling time and peak memory.
+\end{itemize}
+
+\begin{table}[!htb]
+\caption{Baselines and ablations.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}Lp{1.3cm}@{}}
+\toprule
+Comparison & What is run & Tests \\
+\midrule
+Classical baseline & Spectral synthesis with a height-distribution transform \cite{wu2000,perezrafols2019} & H1, H2 \\
+Language-model programs & The programs of Section 2, rerun on the crop specifications & H1, H2 \\
+Zero-shot foundation model & Unadapted Stable Diffusion prompted with the process description, rescaled to the target Sq & H5 \\
+Guidance only & Unadapted backbone, and an unconditional model as in \cite{paruchuri2024}, with metric guidance & H4 \\
+Conditioning only & Adapted model, no guidance & H4 \\
+Random initialization & Same architecture and conditioning, trained from scratch & H5 \\
+Smaller model & 30 M-parameter pixel-space U-Net trained from scratch & H5 \\
+Data scaling & LoRA and from-scratch models on 25\%, 50\% and 100\% of the scans & H5 \\
+Modalities & Parameters only; + text; + image; text and image without parameters & H3 \\
+Parameter families & Families added one at a time; two-stage generation & H3 \\
+Guidance weight & Sweep: parameter match against spectral distance & H4 \\
+Design choices & LoRA rank (4, 16, 64); DINOv2 against CLIP; with and without the metric-consistency loss; gradient-free guidance for feature parameters & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{What would count as failure.} If the from-scratch model matches the adapted one at every data fraction, natural-image pretraining does not transfer to height maps and H5 is rejected. If adding the image does not improve structure scores on held-out regions, either the parameters already specify the surface or the image pathway is unused, and the ablation will tell us which. We will report either outcome.
+
+\textbf{Risks and limitations.} With 14 scans and one or two per process, generalization to an unseen process is likely to be weak, so claims are limited to the processes covered. Overlapping crops make copying easy, which the region splits and the nearest-neighbor check address. Strong guidance can produce surfaces that satisfy the numbers and still look wrong, so the guidance sweep reports both. Feature parameters are not differentiable and are the least reliably measured, so they may remain the weakest family. Results are at crop level. Generating full 1000 $\times$ 1000 scans would need tiled sampling, which is left as an extension.
 
 % All entries checked against publisher, DOI or arXiv records on 2026-12-05.
 \begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
