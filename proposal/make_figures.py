@@ -50,7 +50,7 @@ def run_dir(runs: Path, suffix: str) -> Path:
 def figure1(runs: Path):
     rows = [("Sample_25", "Laser powder bed fusion, Inconel 625"), ("Sample_19", "Digital light processing, polymer")]
     cols = [("Measured", None)] + [(m, v[0]) for m, v in PROGRAMS.items()]
-    fig, axes = plt.subplots(2, 4, figsize=(7.1, 4.1), gridspec_kw={'hspace': 0.32})
+    fig, axes = plt.subplots(2, 4, figsize=(7.1, 4.5), gridspec_kw={'hspace': 0.3, 'wspace': 0.12})
     for i, (sample, label) in enumerate(rows):
         ref = io.reference(sample)
         dx = ref["dx_um"]
@@ -64,9 +64,17 @@ def figure1(runs: Path):
             else:
                 z = params.prepare(np.loadtxt(run_dir(runs, suffix) / "surfaces" / sample / "run1" / "stage2.csv", delimiter=","), dx, 0.0)
             im = ax.imshow(z, cmap="viridis", vmin=-lim, vmax=lim, extent=extent)
-            ax.set_xticks([]); ax.set_yticks([])
+            step = 0.5 if extent[1] > 1 else 0.2
+            ticks = np.arange(0, extent[1] + 1e-9, step)
+            ax.set_xticks(ticks); ax.set_yticks(ticks)
+            ax.tick_params(labelsize=6.5, length=2, color=INK2, labelcolor=INK2)
+            ax.set_xlabel("x (mm)", fontsize=7, color=INK2, labelpad=1)
+            if j == 0:
+                ax.set_ylabel("y (mm)", fontsize=7, color=INK2, labelpad=1)
+            else:
+                ax.tick_params(labelleft=False)
             for s in ax.spines.values():
-                s.set_visible(False)
+                s.set_linewidth(0.5); s.set_color(INK2)
             if i == 0:
                 ax.set_title(name if suffix is None else f"{name}\nprogram output", fontsize=8, color=INK2, pad=4)
             if j == 0:
